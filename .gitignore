@@ -1,3 +1,4 @@
+build/*
 .cache
 .qt
 CMakeLists.txt.user
