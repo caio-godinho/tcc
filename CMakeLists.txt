@@ -29,34 +29,18 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_CXX_FLAGS "-g -O2")
 endif()
 
-# if(CMAKE_BUILD_TYPE)
-#   string(TOLOWER ${CMAKE_BUILD_TYPE} build_type)
-# else()
-#   set(default build_type)
-# endif()
-#
-# if(build_type STREQUAL release)
-#     set (CMAKE_CXX_FLAGS_RELEASE "-DNDEBUG -O3 -march=native -Wl,--no-as-needed")
-# elseif(build_type STREQUAL debug)
-#     set (CMAKE_CXX_FLAGS_DEBUG "-g -O0 -Wl,--no-as-needed")
-# else()
-#     set (CMAKE_CXX_FLAGS "-O2 -g -Wl,--no-as-needed")
-# endif()
-#
-
 # Executable config
 set(EXECUTABLE "WREye")
-add_executable(${EXECUTABLE} src/main.cc)
+add_executable(${EXECUTABLE} src/main.cpp)
 set(EXECUTABLE_OUTPUT_PATH "${PROJECT_SOURCE_DIR}/bin")
-target_link_libraries(${EXECUTABLE} PRIVATE COMPILER_FLAGS)
+target_link_libraries(${EXECUTABLE} PRIVATE COMPILER_FLAGS Qt6::Core omniORB4 GEARSystem omnithread)
 
 # Source and header files configs
 set(SOURCES "${PROJECT_SOURCE_DIR}/src")
 target_include_directories(${EXECUTABLE} PUBLIC "${PROJECT_SOURCE_DIR}/include")
 
-# Third-party libraries
+# Third-party libraries config
 find_package(Qt6 REQUIRED COMPONENTS Core)
-target_link_libraries(${EXECUTABLE} PRIVATE Qt6::Core omniORB4 GEARSystem omnithread)
 
 # Add "make run" command
 add_custom_target(run
@@ -65,6 +49,9 @@ add_custom_target(run
     WORKING_DIRECTORY "${CMAKE_PROJECT_DIR}/bin"  # Set the working directory (optional)
     COMMENT "Running the program"
 )
+
+# Generating protobuf files
+execute_process(COMMAND sh protobuf.sh WORKING_DIRECTORY ${SOURCES}/3rdparty/protobuf)
 
 # Print the build type
 string(ASCII 27 ESC)
