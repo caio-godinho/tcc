@@ -1,0 +1,14 @@
+[vision]
+ip_address = "224.5.23.1"
+port = 10003
+packet_size = 65535
+
+[physics]
+ball_radius = 0.0215
+robot_radius = 0.09
+minimum_ball_velocity_to_consider_movement = 0.25
+
+[system]
+thread_frequency = 60
+invalid_id = 0xFF
+max_robots = 11

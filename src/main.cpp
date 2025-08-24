@@ -1,3 +1,7 @@
-#include <iostream>
+#include <QDebug>
 
-int main() { return 0; }
+int main() {
+  qInfo() << "Running";
+
+  return 0;
+}
