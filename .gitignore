@@ -1,3 +1,8 @@
+# Protobuf generated files
+*.pb.cc
+*.pb.h
+
+# Build directory
 build/*
 !build/.gitkeep
 .cache
@@ -14,4 +19,6 @@ compile_commands.json
 CTestTestfile.cmake
 _deps
 CMakeUserPresets.json
+
+# Binary
 WREye

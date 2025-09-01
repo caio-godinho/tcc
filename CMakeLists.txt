@@ -40,7 +40,7 @@ endif()
 
 # Executable config
 file(GLOB_RECURSE PROJECT_SOURCES
-    CONFIGURE_DEPENDS # This is the key! Re-runs cmake when files are added/deleted.
+    CONFIGURE_DEPENDS # Re-runs cmake when files are added/deleted.
     "${PROJECT_SOURCE_DIR}/src/*.cpp"
     "${PROJECT_SOURCE_DIR}/3rdparty/toml/*.cpp"
     "${PROJECT_SOURCE_DIR}/3rdparty/proto/*.cpp"
@@ -53,19 +53,18 @@ file(GLOB_RECURSE PROJECT_SOURCES
     "${PROJECT_SOURCE_DIR}/config/parser/*.cc"
 )
 
-# --- Executable Target ---
-# Create the executable and add ALL sources to it at once.
+# Executable Target
 add_executable(${EXECUTABLE} 
     ${PROJECT_SOURCES}
 )
 
-# --- Setup Include Directories ---
-# Tell the compiler where to find #include files.
+# Setup Include Directories
 target_include_directories(${EXECUTABLE} PUBLIC
     "${PROJECT_SOURCE_DIR}"
+    "${PROJECT_SOURCE_DIR}/3rdparty/proto"
 )
 
-# add_executable(${EXECUTABLE} src/main.cpp)
+# Setup libraries
 target_link_libraries(
     ${EXECUTABLE} PRIVATE 
     COMPILER_FLAGS 
@@ -75,12 +74,15 @@ target_link_libraries(
     omnithread
 )
 
+# Third-party libraries config
+find_package(Qt6 REQUIRED COMPONENTS Core)
+
 target_compile_definitions(${EXECUTABLE}
     PUBLIC DEFAULT_CONFIG_FILEPATH="${PROJECT_SOURCE_DIR}/config/constants.toml"
 )
 
-# Third-party libraries config
-find_package(Qt6 REQUIRED COMPONENTS Core)
+# Generating protobuf files
+execute_process(COMMAND sh protoc.sh WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/3rdparty/proto)
 
 # Add "make run" command
 add_custom_target(run
@@ -89,9 +91,6 @@ add_custom_target(run
     WORKING_DIRECTORY "${CMAKE_PROJECT_DIR}/bin"  # Set the working directory (optional)
     COMMENT "Running the program"
 )
-
-# Generating protobuf files
-execute_process(COMMAND sh protoc.sh WORKING_DIRECTORY ${SRC_DIR}/3rdparty/proto)
 
 # Print the build type
 string(ASCII 27 ESC)

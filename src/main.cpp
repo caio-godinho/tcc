@@ -1,7 +1,12 @@
+#include "3rdparty/proto/messages_robocup_ssl_detection_tracked.pb.h"
+#include "3rdparty/proto/messages_robocup_ssl_wrapper.pb.h"
+#include "config/constants.h"
 #include <QDebug>
 
 int main() {
   qInfo() << "Running";
+
+  SSL_DetectionFrame f;
 
   return 0;
 }
