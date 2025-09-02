@@ -21,7 +21,6 @@
 
 #include "eyeclient.h"
 #include <iostream>
-#include <src/entity/eyeupdater/eyeupdater.hh>
 
 QString EyeClient::name() { return "EyeClient"; }
 

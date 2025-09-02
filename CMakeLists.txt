@@ -42,15 +42,11 @@ endif()
 file(GLOB_RECURSE PROJECT_SOURCES
     CONFIGURE_DEPENDS # Re-runs cmake when files are added/deleted.
     "${PROJECT_SOURCE_DIR}/src/*.cpp"
-    "${PROJECT_SOURCE_DIR}/3rdparty/toml/*.cpp"
-    "${PROJECT_SOURCE_DIR}/3rdparty/proto/*.cpp"
+    "${PROJECT_SOURCE_DIR}/3rdparty/*.cpp"
     "${PROJECT_SOURCE_DIR}/config/*.cpp"
-    "${PROJECT_SOURCE_DIR}/config/parser/*.cpp"
     "${PROJECT_SOURCE_DIR}/src/*.cc"
-    "${PROJECT_SOURCE_DIR}/3rdparty/toml/*.cc"
-    "${PROJECT_SOURCE_DIR}/3rdparty/proto/*.cc"
+    "${PROJECT_SOURCE_DIR}/3rdparty/*.cc"
     "${PROJECT_SOURCE_DIR}/config/*.cc"
-    "${PROJECT_SOURCE_DIR}/config/parser/*.cc"
 )
 
 # Executable Target
@@ -72,10 +68,12 @@ target_link_libraries(
     omniORB4 
     GEARSystem 
     omnithread
+    protobuf::libprotobuf    
 )
 
 # Third-party libraries config
 find_package(Qt6 REQUIRED COMPONENTS Core)
+find_package(Protobuf REQUIRED)
 
 target_compile_definitions(${EXECUTABLE}
     PUBLIC DEFAULT_CONFIG_FILEPATH="${PROJECT_SOURCE_DIR}/config/constants.toml"
