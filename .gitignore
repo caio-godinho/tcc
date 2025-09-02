@@ -21,4 +21,6 @@ _deps
 CMakeUserPresets.json
 
 # Binary
+bin/*
 WREye
+test

@@ -38,6 +38,7 @@ if(NOT CMAKE_BUILD_TYPE) # Set compile flags if none are specified
 endif()
 
 
+# TODO: declare the source files explicitly and put them in a library. Maybe create different libraries for each folder (3rdparty, src, test, etc)
 # Executable config
 file(GLOB_RECURSE PROJECT_SOURCES
     CONFIGURE_DEPENDS # Re-runs cmake when files are added/deleted.
@@ -100,3 +101,11 @@ if(CMAKE_BUILD_TYPE)
 else()
   message(STATUS "Build Type: ${COL_YELLOW}Not Set (using default)${COL_RESET}")
 endif()
+
+# Option to enable/disable building tests
+option(BUILD_TESTING "Build the tests for this project" false)
+if(BUILD_TESTING)
+  message(STATUS "${COL_GREEN}Testing activated${COL_RESET}")
+  add_subdirectory(tests)
+endif()
+
