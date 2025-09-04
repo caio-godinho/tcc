@@ -45,7 +45,7 @@ public:
   virtual QString name() = 0;
 
 private:
-  void run();
+  void run(); // Called on the start() method
 
   // Thread methods
   virtual void initialization() = 0;
