@@ -27,7 +27,7 @@
 #include <src/entity/entity.hh>
 #include <src/entity/eyeclient/ssleyeclient.h>
 #include <src/utils/color.hh>
-#include <src/world/world.h>
+#include <src/worldstate/worldstate.h>
 
 class EyeUpdater : public Entity {
 public:
@@ -42,7 +42,7 @@ private:
 
   void updateRawWorld(SSLEyeClient &visionClient);
 
-  EyeWorld *_world;
+  WorldState *_worldstate;
   SSLEyeClient *_eyeClient;
 };
 

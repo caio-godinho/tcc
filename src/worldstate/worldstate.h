@@ -19,27 +19,28 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  ***/
 
-#ifndef EYEWORLD_H
-#define EYEWORLD_H
+#ifndef WORLDSTATE_H
+#define WORLDSTATE_H
 
 #include <3rdparty/proto/messages_robocup_ssl_detection.pb.h>
-#include <qhash.h>
-#include <qlist.h>
+#include <QList>
+#include <QMap>
 #include <src/utils/color.hh>
-#include <src/world/ball.h>
-#include <src/world/robot.h>
+#include <src/worldstate/ball.h>
+#include <src/worldstate/robot.h>
+#include <src/worldstate/team.h>
 
-class EyeWorld {
+class WorldState {
 public:
-  EyeWorld();
-  ~EyeWorld();
+  WorldState();
+  ~WorldState();
 
 private:
-  QHash<Colors::Color, QList<Robot>> _rawRobots; // color -> robots list
+  QMap<Color, Team> _rawRobots; // color -> robots list
   QList<Ball> _rawBalls;
 
-  QHash<Colors::Color, QList<Robot>> _trackedRobots; // color -> robots list
+  QMap<Color, Team> _trackedRobots; // color -> robots list
   QList<Ball> _trackedBalls;
 };
 
-#endif // EYEWORLD.H
+#endif // WORLDSTATE.H

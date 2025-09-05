@@ -11,4 +11,6 @@ void EyeUpdater::updateRawWorld(SSLEyeClient &visionClient) {
 
 void EyeUpdater::loop() {}
 
+void EyeUpdater::initialization() {}
+void EyeUpdater::finalization() {}
 EyeUpdater::~EyeUpdater() {}
