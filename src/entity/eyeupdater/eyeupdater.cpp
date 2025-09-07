@@ -1,8 +1,8 @@
-#include "src/utils/color.hh"
 #include <GEARSystem/Types/position.hh>
 #include <qlist.h>
 #include <src/entity/eyeclient/ssleyeclient.h>
 #include <src/entity/eyeupdater/eyeupdater.h>
+#include <src/worldstate/eyeteam.h>
 
 #define MM2METER (1 / 1000.0)
 
@@ -12,7 +12,8 @@ EyeUpdater::EyeUpdater(const SSLEyeClient *eyeClient) : _eyeClient(eyeClient) {
 
 EyeUpdater::~EyeUpdater() {}
 
-void addRobotToTeam(const SSL_DetectionRobot &visionRobot, Team team) {
+void addVisionRobotToTeam(const SSL_DetectionRobot &visionRobot,
+                          EyeTeam &team) {
   quint8 robotId = visionRobot.robot_id();
   Angle ori = Angle(true, visionRobot.orientation());
   Position pos = Position(true, MM2METER * visionRobot.x(),
@@ -21,8 +22,8 @@ void addRobotToTeam(const SSL_DetectionRobot &visionRobot, Team team) {
   team.addPlayer(robotId);
   team.setOrientation(robotId, ori);
   team.setPosition(robotId, pos);
-  // robot.setConfidence(visionRobot.confidence());
-  // robot.setHeight(MM2METER * visionRobot.height());
+  team.setConfidence(robotId, visionRobot.confidence());
+  team.setHeight(robotId, MM2METER * visionRobot.height());
 }
 
 // If vision has updates, update the raw data of world objects
@@ -31,8 +32,6 @@ void EyeUpdater::updateRawWorld(SSLEyeClient &visionClient) {
     return;
   }
 
-  QList<SSL_DetectionRobot> rawRobotsBlue;
-  QList<SSL_DetectionRobot> rawRobotsYellow;
   SSL_DetectionRobot visionRobot;
   _camerasCurrFrames = visionClient.getDetectionData();
 
@@ -44,7 +43,8 @@ void EyeUpdater::updateRawWorld(SSLEyeClient &visionClient) {
       if (visionRobot.has_confidence() == false) {
         continue;
       }
-      rawRobotsBlue.append(visionRobot);
+      addVisionRobotToTeam(visionRobot,
+                           *_worldstate.getRawRobotsTeam(EyeTeam::Color::BLUE));
     }
 
     // Add yellow team robots
@@ -54,11 +54,9 @@ void EyeUpdater::updateRawWorld(SSLEyeClient &visionClient) {
       if (visionRobot.has_confidence() == false) {
         continue;
       }
-      rawRobotsYellow.append(visionRobot);
+      addVisionRobotToTeam(
+          visionRobot, *_worldstate.getRawRobotsTeam(EyeTeam::Color::YELLOW));
     }
-
-    _worldstate.setRawRobotsList(Color::BLUE, rawRobotsBlue);
-    _worldstate.setRawRobotsList(Color::YELLOW, rawRobotsYellow);
   }
 }
 

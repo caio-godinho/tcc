@@ -1,30 +1,35 @@
-#include "src/utils/color.hh"
+#include "src/worldstate/eyeteam.h"
 #include <QDebug>
 #include <qlist.h>
 #include <src/worldstate/worldstate.h>
 
 WorldState::WorldState() {
-  _rawRobotsList[Color::BLUE] = QList<SSL_DetectionRobot>();
-  _rawRobotsList[Color::YELLOW] = QList<SSL_DetectionRobot>();
-  _trackedRobotsTeam[Color::BLUE] = Team();
-  _trackedRobotsTeam[Color::YELLOW] = Team();
+  EyeTeam::Color blue = EyeTeam::Color::BLUE;
+  EyeTeam::Color yellow = EyeTeam::Color::YELLOW;
+  _rawRobotsTeam.insert(blue, EyeTeam(blue, QString("rawRobotsTeamBlue")));
+  _rawRobotsTeam.insert(yellow, EyeTeam(blue, QString("rawRobotsTeamYellow")));
+  _trackedRobotsTeam.insert(blue,
+                            EyeTeam(blue, QString("trackedRobotsTeamBlue")));
+  _trackedRobotsTeam.insert(yellow,
+                            EyeTeam(blue, QString("trackedRobotsTeamYellow")));
 }
 
 WorldState::~WorldState() {}
 
-const QList<SSL_DetectionRobot>
-WorldState::getRawRobotsList(Color color) const {
-  return _rawRobotsList.constFind(color).value();
+EyeTeam *WorldState::getRawRobotsTeam(EyeTeam::Color color) {
+  // _rawRobotsTeam[color] returns a temporary object. The line bellow returns
+  // the address of the team object stored internally
+  return &(_rawRobotsTeam.find(color).value());
 }
 
-const Team WorldState::getTrackedRobotsTeam(Color color) const {
-  return _trackedRobotsTeam.constFind(color).value();
+EyeTeam *WorldState::getTrackedRobotsTeam(EyeTeam::Color color) {
+  return &(_trackedRobotsTeam.find(color).value());
 }
 
-void WorldState::setRawRobotsList(Color color,
-                                  QList<SSL_DetectionRobot> rawList) {
-  _rawRobotsList[color] = rawList;
+void WorldState::setRawRobotsTeam(EyeTeam::Color color, EyeTeam rawTeam) {
+  _rawRobotsTeam.insert(color, rawTeam);
 }
-void WorldState::setTrackedRobotsTeam(Color color, Team trackedTeam) {
-  _trackedRobotsTeam[color] = trackedTeam;
+void WorldState::setTrackedRobotsTeam(EyeTeam::Color color,
+                                      EyeTeam trackedTeam) {
+  _trackedRobotsTeam.insert(color, trackedTeam);
 }
