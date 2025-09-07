@@ -1,6 +1,9 @@
 #ifndef BALL_H
 #define BALL_H
 
+#include <GEARSystem/Types/position.hh>
+#include <GEARSystem/Types/velocity.hh>
+
 class Ball {
 public:
   // Constructor
@@ -18,17 +21,13 @@ public:
   // @return The area in pixels.
   int getArea() const;
 
-  // Gets the X-coordinate of the ball.
-  // @return The X-coordinate in millimeters.
-  float getX() const;
+  // Gets the position of the robot.
+  // @return The position with coordiantes in [m].
+  Position getPosition() const;
 
-  // Gets the Y-coordinate of the ball.
-  // @return The Y-coordinate in millimeters.
-  float getY() const;
-
-  // Gets the Z-coordinate of the ball.
-  // @return The Z-coordinate in millimeters.
-  float getZ() const;
+  // Gets the 2D velocity of the robot.
+  // @return The velocity with value in [m/s].
+  Velocity getVelocity() const;
 
   // --- Setter Methods ---
 
@@ -40,29 +39,25 @@ public:
   // @param a The area in pixels.
   void setArea(int a);
 
-  // Sets the X-coordinate of the ball.
-  // @param x_coord The X-coordinate in millimeters.
-  void setX(float x_coord);
+  // Sets the X and Y-coordinate of the robot.
+  // @param pos The position of the robot with coordiantes in [m].
+  void setPosition(Position pos);
 
-  // Sets the Y-coordinate of the ball.
-  // @param y_coord The Y-coordinate in millimeters.
-  void setY(float y_coord);
-
-  // Sets the Z-coordinate of the ball.
-  // @param z_coord The Z-coordinate in millimeters.
-  void setZ(float z_coord);
+  // Sets the 2D velocity of the robot.
+  // @param pos The velocity of the robot with coordiantes in [m/s].
+  void setVelocity(Velocity vel);
 
 private:
   // Confidence in [0-1] of the detection
   float _confidence;
+
   int _area;
-  // X-coordinate in [mm]
-  float _x;
-  // Y-coordinate in [mm]
-  float _y;
-  // Z-coordinate in [mm]
-  // Not supported by ssl-vision, but might be set by simulators
-  float _z;
+
+  // X, Y and Z coordinates in [m]
+  Position _position;
+
+  // 2D velocity in [m/s]
+  Velocity _velocity;
 };
 
 #endif // BALL_H

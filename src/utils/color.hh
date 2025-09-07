@@ -22,6 +22,6 @@
 #ifndef COLOR_H
 #define COLOR_H
 
-enum class Color { YELLOW, BLUE };
+enum Color { YELLOW, BLUE };
 
 #endif // COLOR_H

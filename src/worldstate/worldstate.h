@@ -23,24 +23,35 @@
 #define WORLDSTATE_H
 
 #include <3rdparty/proto/messages_robocup_ssl_detection.pb.h>
+#include <GEARSystem/Types/team.hh>
 #include <QList>
 #include <QMap>
+#include <qlist.h>
 #include <src/utils/color.hh>
 #include <src/worldstate/ball.h>
-#include <src/worldstate/robot.h>
-#include <src/worldstate/team.h>
 
 class WorldState {
 public:
   WorldState();
   ~WorldState();
 
+  const QList<SSL_DetectionRobot> getRawRobotsList(Color color) const;
+  const Team getTrackedRobotsTeam(Color color) const;
+
+  void setRawRobotsList(Color color, QList<SSL_DetectionRobot> rawList);
+  void setTrackedRobotsTeam(Color color, Team trackedTeam);
+
 private:
-  QMap<Color, Team> _rawRobots; // color -> robots list
+  // Lists containing robots unfiltered by the noise, loss and multi-robot
+  // filters
+  QMap<Color, QList<SSL_DetectionRobot>> _rawRobotsList;
+  // List containing balls unfiltered by the noise and loss filters
   QList<Ball> _rawBalls;
 
-  QMap<Color, Team> _trackedRobots; // color -> robots list
+  // Lists containing filtered robots to be tracked by the Kalman Filter
+  QMap<Color, Team> _trackedRobotsTeam;
+  // List containing filtered balls to be tracked by the Kalman Filter
   QList<Ball> _trackedBalls;
 };
 
-#endif // WORLDSTATE.H
+#endif // WORLDSTATE_H

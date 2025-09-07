@@ -26,12 +26,11 @@
 #include <qlist.h>
 #include <src/entity/entity.hh>
 #include <src/entity/eyeclient/ssleyeclient.h>
-#include <src/utils/color.hh>
 #include <src/worldstate/worldstate.h>
 
 class EyeUpdater : public Entity {
 public:
-  EyeUpdater();
+  EyeUpdater(const SSLEyeClient *eyeClient);
   ~EyeUpdater();
 
 protected:
@@ -42,8 +41,9 @@ private:
 
   void updateRawWorld(SSLEyeClient &visionClient);
 
-  WorldState *_worldstate;
-  SSLEyeClient *_eyeClient;
+  WorldState _worldstate;
+  const SSLEyeClient *_eyeClient;
+  QList<SSL_DetectionFrame> _camerasCurrFrames;
 };
 
 #endif // EYEUPDATER.H
