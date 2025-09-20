@@ -23,6 +23,7 @@
 #define EYEUPDATER_H
 
 #include <3rdparty/proto/messages_robocup_ssl_detection.pb.h>
+#include <qcontainerfwd.h>
 #include <qlist.h>
 #include <src/entity/entity.hh>
 #include <src/entity/eyeclient/ssleyeclient.h>
@@ -30,19 +31,23 @@
 
 class EyeUpdater : public Entity {
 public:
-  EyeUpdater(const SSLEyeClient *eyeClient);
+  EyeUpdater(SSLEyeClient *eyeClient);
   ~EyeUpdater();
 
-protected:
+  QString name();
+
+  const WorldState &getWorldState() const;
+
 private:
   void initialization(); // Called on the beginning of the run() method
   void finalization();   // Called on the end of the run() method
   void loop();           // Called on the run() method
 
-  void updateRawWorld(SSLEyeClient &visionClient);
+  void updateRawWorld();
+  void printWorldState(); // For debugging
 
   WorldState _worldstate;
-  const SSLEyeClient *_eyeClient;
+  SSLEyeClient *_eyeClient;
   QList<SSL_DetectionFrame> _camerasCurrFrames;
 };
 

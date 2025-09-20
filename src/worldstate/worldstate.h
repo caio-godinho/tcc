@@ -35,7 +35,13 @@ public:
   ~WorldState();
 
   EyeTeam *getRawRobotsTeam(EyeTeam::Color color);
+  const EyeTeam *getRawRobotsTeam(EyeTeam::Color color) const; // Const overload
+
   EyeTeam *getTrackedRobotsTeam(EyeTeam::Color color);
+  EyeTeam *getTrackedRobotsTeam(EyeTeam::Color color) const; // Const overload
+
+  const QList<Ball> &getRawBalls() const;
+  QList<Ball> *getRawBallsMutable();
 
   void setRawRobotsTeam(EyeTeam::Color color, EyeTeam rawTeam);
   void setTrackedRobotsTeam(EyeTeam::Color color, EyeTeam trackedTeam);

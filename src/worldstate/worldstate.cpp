@@ -3,33 +3,36 @@
 #include <qlist.h>
 #include <src/worldstate/worldstate.h>
 
-WorldState::WorldState() {
-  EyeTeam::Color blue = EyeTeam::Color::BLUE;
-  EyeTeam::Color yellow = EyeTeam::Color::YELLOW;
-  _rawRobotsTeam.insert(blue, EyeTeam(blue, QString("rawRobotsTeamBlue")));
-  _rawRobotsTeam.insert(yellow, EyeTeam(blue, QString("rawRobotsTeamYellow")));
-  _trackedRobotsTeam.insert(blue,
-                            EyeTeam(blue, QString("trackedRobotsTeamBlue")));
-  _trackedRobotsTeam.insert(yellow,
-                            EyeTeam(blue, QString("trackedRobotsTeamYellow")));
+WorldState::WorldState() : _rawRobotsTeam(), _trackedRobotsTeam() {
+  _rawRobotsTeam.insert(EyeTeam::Color::BLUE, EyeTeam(EyeTeam::Color::BLUE));
+  _rawRobotsTeam.insert(EyeTeam::Color::YELLOW,
+                        EyeTeam(EyeTeam::Color::YELLOW));
+  _trackedRobotsTeam.insert(EyeTeam::Color::BLUE,
+                            EyeTeam(EyeTeam::Color::BLUE));
+  _trackedRobotsTeam.insert(EyeTeam::Color::YELLOW,
+                            EyeTeam(EyeTeam::Color::YELLOW));
 }
 
 WorldState::~WorldState() {}
 
+// --- Mutable Getters ---
+
 EyeTeam *WorldState::getRawRobotsTeam(EyeTeam::Color color) {
-  // _rawRobotsTeam[color] returns a temporary object. The line bellow returns
-  // the address of the team object stored internally
+  // .find() returns an iterator, .value() gets the object
   return &(_rawRobotsTeam.find(color).value());
 }
 
-EyeTeam *WorldState::getTrackedRobotsTeam(EyeTeam::Color color) {
-  return &(_trackedRobotsTeam.find(color).value());
+QList<Ball> *WorldState::getRawBallsMutable() { return &_rawBalls; }
+
+// --- Const Getters ---
+
+const EyeTeam *WorldState::getRawRobotsTeam(EyeTeam::Color color) const {
+  // Use .constFind() because this is a const method
+  auto it = _rawRobotsTeam.constFind(color);
+  if (it != _rawRobotsTeam.constEnd()) {
+    return &it.value();
+  }
+  return nullptr;
 }
 
-void WorldState::setRawRobotsTeam(EyeTeam::Color color, EyeTeam rawTeam) {
-  _rawRobotsTeam.insert(color, rawTeam);
-}
-void WorldState::setTrackedRobotsTeam(EyeTeam::Color color,
-                                      EyeTeam trackedTeam) {
-  _trackedRobotsTeam.insert(color, trackedTeam);
-}
+const QList<Ball> &WorldState::getRawBalls() const { return _rawBalls; }

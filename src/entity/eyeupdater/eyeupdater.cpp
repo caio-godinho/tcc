@@ -1,66 +1,139 @@
 #include <GEARSystem/Types/position.hh>
+#include <GEARSystem/Types/velocity.hh>
+#include <qdebug.h>
 #include <qlist.h>
+#include <qloggingcategory.h>
 #include <src/entity/eyeclient/ssleyeclient.h>
 #include <src/entity/eyeupdater/eyeupdater.h>
 #include <src/worldstate/eyeteam.h>
+#include <src/worldstate/worldstate.h>
 
-#define MM2METER (1 / 1000.0)
+#define MM2METER (1.0 / 1000.0)
 
-EyeUpdater::EyeUpdater(const SSLEyeClient *eyeClient) : _eyeClient(eyeClient) {
-  _worldstate = WorldState();
-}
+Q_LOGGING_CATEGORY(EYEUPDATER, "EYEUPDATER");
+
+EyeUpdater::EyeUpdater(SSLEyeClient *eyeClient) : _eyeClient(eyeClient) {}
 
 EyeUpdater::~EyeUpdater() {}
 
-void addVisionRobotToTeam(const SSL_DetectionRobot &visionRobot,
+QString EyeUpdater::name() {
+  QString name = QString("EyeUpdater");
+  return name;
+}
+
+const WorldState &EyeUpdater::getWorldState() const { return _worldstate; }
+
+// Helper function to update a team from a vision robot detection
+void updateTeamFromVision(const SSL_DetectionRobot &visionRobot,
                           EyeTeam &team) {
   quint8 robotId = visionRobot.robot_id();
-  Angle ori = Angle(true, visionRobot.orientation());
-  Position pos = Position(true, MM2METER * visionRobot.x(),
-                          MM2METER * visionRobot.y(), 0.0f);
 
-  team.addPlayer(robotId);
-  team.setOrientation(robotId, ori);
-  team.setPosition(robotId, pos);
-  team.setConfidence(robotId, visionRobot.confidence());
-  team.setHeight(robotId, MM2METER * visionRobot.height());
+  // Check if robot exists, if not, create it
+  if (team.getRobot(robotId) == nullptr) {
+    Robot newRobot;
+    newRobot.setRobotId(robotId);
+    team.addRobot(newRobot);
+  }
+
+  team.setRobotOrientation(robotId, Angle(true, visionRobot.orientation()));
+  team.setRobotPosition(robotId, Position(true, MM2METER * visionRobot.x(),
+                                          MM2METER * visionRobot.y(), 0.0f));
+  team.setRobotConfidence(robotId, visionRobot.confidence());
+  team.setRobotHeight(robotId, MM2METER * visionRobot.height());
 }
 
 // If vision has updates, update the raw data of world objects
-void EyeUpdater::updateRawWorld(SSLEyeClient &visionClient) {
-  if (visionClient.hasDetectionUpdate() == false) {
+void EyeUpdater::updateRawWorld() {
+  if (!_eyeClient || !_eyeClient->hasDetectionUpdate()) {
     return;
   }
 
-  SSL_DetectionRobot visionRobot;
-  _camerasCurrFrames = visionClient.getDetectionData();
+  _camerasCurrFrames = _eyeClient->getDetectionData();
 
-  for (auto it : _camerasCurrFrames) {
-    // Add blue team robots
-    for (int i = 0; i < it.robots_blue_size(); i++) {
-      visionRobot = it.robots_blue().Get(i);
-      // If robot has no confidence, it was not detected
-      if (visionRobot.has_confidence() == false) {
+  // Clear previous raw ball data
+  _worldstate.getRawBallsMutable()->clear();
+
+  for (const auto &frame : _camerasCurrFrames) {
+    // Update blue team robots
+    for (int i = 0; i < frame.robots_blue_size(); i++) {
+      const SSL_DetectionRobot &visionRobot = frame.robots_blue(i);
+      if (!visionRobot.has_confidence())
         continue;
-      }
-      addVisionRobotToTeam(visionRobot,
+      updateTeamFromVision(visionRobot,
                            *_worldstate.getRawRobotsTeam(EyeTeam::Color::BLUE));
     }
 
-    // Add yellow team robots
-    for (int i = 0; i < it.robots_yellow_size(); i++) {
-      visionRobot = it.robots_yellow().Get(i);
-      // If robot has no confidence, it was not detected
-      if (visionRobot.has_confidence() == false) {
+    // Update yellow team robots
+    for (int i = 0; i < frame.robots_yellow_size(); i++) {
+      const SSL_DetectionRobot &visionRobot = frame.robots_yellow(i);
+      if (!visionRobot.has_confidence())
         continue;
-      }
-      addVisionRobotToTeam(
+      updateTeamFromVision(
           visionRobot, *_worldstate.getRawRobotsTeam(EyeTeam::Color::YELLOW));
+    }
+
+    // Update balls
+    for (int i = 0; i < frame.balls_size(); i++) {
+      const SSL_DetectionBall &visionBall = frame.balls(i);
+      if (!visionBall.has_confidence())
+        continue;
+
+      Ball newBall;
+      newBall.setConfidence(visionBall.confidence());
+      newBall.setArea(visionBall.area());
+      newBall.setPosition(Position(true, MM2METER * visionBall.x(),
+                                   MM2METER * visionBall.y(),
+                                   MM2METER * visionBall.z()));
+      _worldstate.getRawBallsMutable()->append(newBall);
     }
   }
 }
 
-void EyeUpdater::loop() {}
+void EyeUpdater::printWorldState() {
+  const WorldState &ws = getWorldState();
+
+  qCInfo(EYEUPDATER) << "--- Raw World State ---";
+
+  // Print Blue Team
+  const EyeTeam *blueTeam = ws.getRawRobotsTeam(EyeTeam::Color::BLUE);
+  if (blueTeam) {
+    qCInfo(EYEUPDATER) << "Blue Team Robots:" << blueTeam->getRobots().size();
+    for (const auto &robot : blueTeam->getRobots()) {
+      qCInfo(EYEUPDATER) << "  Robot ID:" << robot.getRobotId() << "| Pos: ("
+                         << robot.getPosition().x() << ","
+                         << robot.getPosition().y() << ")"
+                         << "| Conf:" << robot.getConfidence();
+    }
+  }
+
+  // Print Yellow Team
+  const EyeTeam *yellowTeam = ws.getRawRobotsTeam(EyeTeam::Color::YELLOW);
+  if (yellowTeam) {
+    qCInfo(EYEUPDATER) << "Yellow Team Robots:"
+                       << yellowTeam->getRobots().size();
+    for (const auto &robot : yellowTeam->getRobots()) {
+      qCInfo(EYEUPDATER) << "  Robot ID:" << robot.getRobotId() << "| Pos: ("
+                         << robot.getPosition().x() << ","
+                         << robot.getPosition().y() << ")"
+                         << "| Conf:" << robot.getConfidence();
+    }
+  }
+
+  // Print Balls
+  const QList<Ball> &balls = ws.getRawBalls();
+  qCInfo(EYEUPDATER) << "Detected Balls:" << balls.size();
+  for (const auto &ball : balls) {
+    qCInfo(EYEUPDATER) << "  Ball Pos: (" << ball.getPosition().x() << ","
+                       << ball.getPosition().y() << ")"
+                       << "| Conf:" << ball.getConfidence();
+  }
+  qCInfo(EYEUPDATER) << "-----------------------";
+}
+
+void EyeUpdater::loop() {
+  updateRawWorld();
+  printWorldState();
+}
 
 void EyeUpdater::initialization() {}
 void EyeUpdater::finalization() {}

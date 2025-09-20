@@ -1,59 +1,186 @@
-#include <qdebug.h>
+#include <QDebug>
+#include <QLoggingCategory>
 #include <src/worldstate/eyeteam.h>
 
-EyeTeam::EyeTeam(Color teamColor, QString teamName)
-    : Team(static_cast<int>(teamColor), teamName) {
-  _playersConfidences.clear();
-  _playersHeights.clear();
-}
+// Define a logging category for this class.
+Q_LOGGING_CATEGORY(EYETEAM, "worldstate.eyeteam")
 
-EyeTeam::~EyeTeam() {
-  QHashIterator<uint8, float *> it(_playersConfidences);
-  while (it.hasNext()) {
-    // When created, the iterator points to an invalid position conceptually
-    // before the first element of the hash
-    delEyePlayer(it.next().key());
+EyeTeam::EyeTeam(Color teamColor) : _color(teamColor) {}
+
+EyeTeam::~EyeTeam() {}
+
+bool EyeTeam::addRobot(const Robot &robot) {
+  int id = robot.getRobotId();
+  if (_team.contains(id)) {
+    qCWarning(EYETEAM) << "Cannot add robot: ID" << id
+                       << "already exists in the team.";
+    return false;
   }
+  _team.insert(id, robot);
+  return true;
 }
 
-// Returns the ssl-vision detection confidence of the player in the interval
-// [0-1]
-const float *EyeTeam::confidence(uint8 playerNum) const {
-  // Returns the player confidence
-  return _playersConfidences[playerNum];
-}
-
-// Returns the height of the player in [m]
-const float *EyeTeam::height(uint8 playerNum) const {
-  // Returns the player height
-  return _playersHeights[playerNum];
-}
-
-void EyeTeam::setConfidence(uint8 playerNum, const float &conf) {
-  // Sets the player confidence
-  if (isValid()) {
-    *_playersConfidences[playerNum] = conf;
+const Robot *EyeTeam::getRobot(int robotId) const {
+  auto it = _team.constFind(robotId);
+  if (it != _team.constEnd()) {
+    return &it.value();
   }
+  return nullptr;
 }
 
-void EyeTeam::setHeight(uint8 playerNum, const float &h) {
-  // Sets the player height
-  if (isValid()) {
-    *_playersHeights[playerNum] = h;
+const QHash<int, Robot> &EyeTeam::getRobots() const { return _team; }
+
+// --- Getter Method Implementations ---
+
+float EyeTeam::getRobotConfidence(int robotId) const {
+  auto it = _team.constFind(robotId);
+  if (it == _team.constEnd()) {
+    qCWarning(EYETEAM) << "Cannot get confidence: Robot ID" << robotId
+                       << "not found.";
+    return 0.0f;
   }
+  return it.value().getConfidence();
 }
 
-void EyeTeam::addEyePlayer(uint8 playerNum) {
-  // Adds the player
-  (void)_playersConfidences.insert(playerNum, new float);
-  (void)_playersHeights.insert(playerNum, new float);
+Position EyeTeam::getRobotPosition(int robotId) const {
+  auto it = _team.constFind(robotId);
+  if (it == _team.constEnd()) {
+    qCWarning(EYETEAM) << "Cannot get position: Robot ID" << robotId
+                       << "not found.";
+    return Position();
+  }
+  return it.value().getPosition();
 }
 
-void EyeTeam::delEyePlayer(uint8 playerNum) {
-  // Deletes the player
-  delPlayer(playerNum);
-  (void)delete (_playersConfidences[playerNum]);
-  (void)delete (_playersHeights[playerNum]);
-  (void)_playersConfidences.remove(playerNum);
-  (void)_playersHeights.remove(playerNum);
+Velocity EyeTeam::getRobotVelocity(int robotId) const {
+  auto it = _team.constFind(robotId);
+  if (it == _team.constEnd()) {
+    qCWarning(EYETEAM) << "Cannot get velocity: Robot ID" << robotId
+                       << "not found.";
+    return Velocity();
+  }
+  return it.value().getVelocity();
 }
+
+Angle EyeTeam::getRobotOrientation(int robotId) const {
+  auto it = _team.constFind(robotId);
+  if (it == _team.constEnd()) {
+    qCWarning(EYETEAM) << "Cannot get orientation: Robot ID" << robotId
+                       << "not found.";
+    return Angle();
+  }
+  return it.value().getOrientation();
+}
+
+AngularSpeed EyeTeam::getRobotAngularSpeed(int robotId) const {
+  auto it = _team.constFind(robotId);
+  if (it == _team.constEnd()) {
+    qCWarning(EYETEAM) << "Cannot get angular speed: Robot ID" << robotId
+                       << "not found.";
+    return AngularSpeed();
+  }
+  return it.value().getAngularSpeed();
+}
+
+float EyeTeam::getRobotHeight(int robotId) const {
+  auto it = _team.constFind(robotId);
+  if (it == _team.constEnd()) {
+    qCWarning(EYETEAM) << "Cannot get height: Robot ID" << robotId
+                       << "not found.";
+    return 0.0f;
+  }
+  return it.value().getHeight();
+}
+
+bool EyeTeam::isRobotInGame(int robotId) const {
+  auto it = _team.constFind(robotId);
+  if (it == _team.constEnd()) {
+    qCWarning(EYETEAM) << "Cannot get in-game status: Robot ID" << robotId
+                       << "not found.";
+    return false;
+  }
+  return it.value().isInGame();
+}
+
+EyeTeam::Color EyeTeam::getColor() const { return _color; }
+
+// --- Setter Method Implementations ---
+
+bool EyeTeam::setRobotConfidence(int robotId, float conf) {
+  auto it = _team.find(robotId);
+  if (it == _team.end()) {
+    qCWarning(EYETEAM) << "Cannot set confidence: Robot ID" << robotId
+                       << "not found.";
+    return false;
+  }
+  it.value().setConfidence(conf);
+  return true;
+}
+
+bool EyeTeam::setRobotPosition(int robotId, const Position &pos) {
+  auto it = _team.find(robotId);
+  if (it == _team.end()) {
+    qCWarning(EYETEAM) << "Cannot set position: Robot ID" << robotId
+                       << "not found.";
+    return false;
+  }
+  it.value().setPosition(pos);
+  return true;
+}
+
+bool EyeTeam::setRobotVelocity(int robotId, const Velocity &vel) {
+  auto it = _team.find(robotId);
+  if (it == _team.end()) {
+    qCWarning(EYETEAM) << "Cannot set velocity: Robot ID" << robotId
+                       << "not found.";
+    return false;
+  }
+  it.value().setVelocity(vel);
+  return true;
+}
+
+bool EyeTeam::setRobotOrientation(int robotId, const Angle &orient) {
+  auto it = _team.find(robotId);
+  if (it == _team.end()) {
+    qCWarning(EYETEAM) << "Cannot set orientation: Robot ID" << robotId
+                       << "not found.";
+    return false;
+  }
+  it.value().setOrientation(orient);
+  return true;
+}
+
+bool EyeTeam::setRobotAngularSpeed(int robotId, const AngularSpeed &angSpeed) {
+  auto it = _team.find(robotId);
+  if (it == _team.end()) {
+    qCWarning(EYETEAM) << "Cannot set angular speed: Robot ID" << robotId
+                       << "not found.";
+    return false;
+  }
+  it.value().setAngularSpeed(angSpeed);
+  return true;
+}
+
+bool EyeTeam::setRobotHeight(int robotId, float h) {
+  auto it = _team.find(robotId);
+  if (it == _team.end()) {
+    qCWarning(EYETEAM) << "Cannot set height: Robot ID" << robotId
+                       << "not found.";
+    return false;
+  }
+  it.value().setHeight(h);
+  return true;
+}
+
+bool EyeTeam::setRobotInGameStatus(int robotId, bool inGame) {
+  auto it = _team.find(robotId);
+  if (it == _team.end()) {
+    qCWarning(EYETEAM) << "Cannot set in-game status: Robot ID" << robotId
+                       << "not found.";
+    return false;
+  }
+  it.value().setInGame(inGame);
+  return true;
+}
+
+void EyeTeam::setColor(Color newColor) { _color = newColor; }

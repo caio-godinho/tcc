@@ -18,7 +18,8 @@ list(REMOVE_ITEM TEST_PROJECT_SOURCES "${PROJECT_SOURCE_DIR}/src/main.cpp")
 
 # Define the test executable
 add_executable(${TEST_EXECUTABLE} 
-    test_eyeclient.cpp
+    # test_eyeclient.cpp
+    test_eyeupdater.cpp
     ${TEST_PROJECT_SOURCES}
 )
 
