@@ -22,12 +22,12 @@
 #ifndef EYEUPDATER_H
 #define EYEUPDATER_H
 
-#include <3rdparty/proto/messages_robocup_ssl_detection.pb.h>
+#include "3rdparty/proto/messages_robocup_ssl_detection.pb.h"
+#include "src/entity/entity.h"
+#include "src/entity/eyeclient/ssleyeclient.h"
+#include "src/worldstate/worldstate.h"
 #include <qcontainerfwd.h>
 #include <qlist.h>
-#include <src/entity/entity.hh>
-#include <src/entity/eyeclient/ssleyeclient.h>
-#include <src/worldstate/worldstate.h>
 
 class EyeUpdater : public Entity {
 public:

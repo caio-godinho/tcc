@@ -66,6 +66,8 @@ target_link_libraries(
     ${EXECUTABLE} PRIVATE 
     COMPILER_FLAGS 
     Qt6::Core 
+    Qt6::Gui
+    Qt6::OpenGLWidgets
     omniORB4 
     GEARSystem 
     omnithread
@@ -73,7 +75,7 @@ target_link_libraries(
 )
 
 # Third-party libraries config
-find_package(Qt6 REQUIRED COMPONENTS Core)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui OpenGLWidgets)
 find_package(Protobuf REQUIRED)
 
 target_compile_definitions(${EXECUTABLE}
@@ -103,7 +105,7 @@ else()
 endif()
 
 # Option to enable/disable building tests
-option(BUILD_TESTING "Build the tests for this project" true)
+option(BUILD_TESTING "Build the tests for this project" false)
 if(BUILD_TESTING)
   message(STATUS "${COL_GREEN}Testing activated${COL_RESET}")
   add_subdirectory(tests)

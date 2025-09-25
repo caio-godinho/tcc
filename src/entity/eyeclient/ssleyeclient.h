@@ -1,7 +1,7 @@
 #ifndef SSLEYECLIENT_HH
 #define SSLEYECLIENT_HH
 
-#include <src/entity/eyeclient/eyeclient.h>
+#include "src/entity/eyeclient/eyeclient.h"
 
 class SSLEyeClient : public EyeClient {
 public:

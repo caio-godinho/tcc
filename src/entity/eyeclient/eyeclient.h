@@ -25,9 +25,9 @@
 #include <3rdparty/vision_client/robocup_ssl_client.h>
 #include <QHash>
 #include <QReadWriteLock>
-#include <src/entity/entity.hh>
-#include <src/entity/eyebase.hh>
-#include <src/utils/wrtimer.hh>
+#include <src/entity/entity.h>
+#include <src/entity/eyebase.h>
+#include <src/utils/wrtimer.h>
 
 #define CLIENT_DISCONNECTED_TIME 500 // ms
 

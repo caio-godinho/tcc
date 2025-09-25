@@ -19,20 +19,46 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  ***/
 
-#include "fieldarea.hh"
+#ifndef EYEGUI_H
+#define EYEGUI_H
 
-namespace FieldAreas {
+#include <QtCore>
+#include <QtGui>
+#include <QtWidgets/QtWidgets>
 
-bool hasArea(FieldArea fieldArea, FieldArea hasArea) {
-    return (fieldArea & hasArea);
-}
+#include "src/entity/eyebase.h"
+#include "src/utils/fieldtype.h"
 
-FieldArea addArea(FieldArea fieldArea, FieldArea areaToAdd) {
-    return static_cast<FieldArea>(fieldArea | areaToAdd);
-}
+namespace EyeGUI {
 
-FieldArea delArea(FieldArea fieldArea, FieldArea areaToDel) {
-    return static_cast<FieldArea>(fieldArea & ~areaToDel);
-}
+class MainGUI : public QWidget {
+  Q_OBJECT
+public:
+  MainGUI(FieldTypes::FieldType fieldType, EyeClient *eyeClient,
+          EyeUpdater *eyeUpdater, QWidget *parent = 0);
+  virtual ~MainGUI();
 
-}
+private:
+  // Controlled systems
+  EyeClient *_eyeClient;
+  EyeUpdater *_eyeUpdater;
+
+  // Secondary GUIs (tabs)
+  EyeGUI::EyeConfigGUI *_tab_eyeConfig;
+  EyeGUI::EyeViewGUI *_tab_eyeView;
+
+  // Main layout
+  QVBoxLayout *_windowLayout;
+  QTabWidget *_windowTabs;
+  QLabel *_wrInfo;
+
+  // Internal
+  FieldTypes::FieldType _fieldType;
+
+  // GUI
+  void setupGUI();
+};
+
+} // namespace EyeGUI
+
+#endif // EYEGUI_H

@@ -1,0 +1,12 @@
+<RCC>
+    <qresource prefix="/">
+        <file>fieldAll.png</file>
+        <file>eye.png</file>
+        <file>fieldQ1.png</file>
+        <file>fieldQ2.png</file>
+        <file>fieldQ3.png</file>
+        <file>fieldQ4.png</file>
+        <file>activate.png</file>
+        <file>deactivate.png</file>
+    </qresource>
+</RCC>

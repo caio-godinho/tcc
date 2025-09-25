@@ -19,44 +19,20 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  ***/
 
-#ifndef ENTITY_HH
-#define ENTITY_HH
+#include "fieldarea.h"
 
-#include <QMutex>
-#include <QThread>
-#include <src/utils/wrtimer.hh>
+namespace FieldAreas {
 
-class Entity : public QThread {
-public:
-  explicit Entity(QObject *parent = 0);
+bool hasArea(FieldArea fieldArea, FieldArea hasArea) {
+  return (fieldArea & hasArea);
+}
 
-  // Loop time
-  void setLoopTime(int t);
-  void setLoopFrequency(int hz);
-  int loopTime();
-  int loopFrequency();
+FieldArea addArea(FieldArea fieldArea, FieldArea areaToAdd) {
+  return static_cast<FieldArea>(fieldArea | areaToAdd);
+}
 
-  // Run control
-  void restart();
-  bool isRunning();
-  void stopRunning();
+FieldArea delArea(FieldArea fieldArea, FieldArea areaToDel) {
+  return static_cast<FieldArea>(fieldArea & ~areaToDel);
+}
 
-  // Entity name
-  virtual QString name() = 0;
-
-private:
-  void run(); // Called on the start() method
-
-  // Thread methods
-  virtual void initialization() = 0;
-  virtual void loop() = 0;
-  virtual void finalization() = 0;
-
-  bool _running;
-  int _loopTime;
-
-  QMutex _mutexRunning;
-  QMutex _mutexLoopTime;
-};
-
-#endif // ENTITY_HH
+} // namespace FieldAreas
