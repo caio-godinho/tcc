@@ -171,7 +171,7 @@ protected:
 public:
   GLSoccerView(FieldTypes::FieldType fieldType, QWidget *parent = 0);
   ~GLSoccerView();
-  void updateDetection(QMap<EyeTeam::Color, QList<Robot *>> &objRobots,
+  void updateDetection(QMap<EyeTeam::Color, EyeTeam *> &objRobots,
                        Ball *objBall);
   void updateFieldGeometry(const SSL_GeometryFieldSize &fieldSize);
   void clearDetectionView();

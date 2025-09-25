@@ -17,7 +17,12 @@ WorldState::~WorldState() {}
 
 // --- Mutable Getters ---
 
-EyeTeam *WorldState::getRawRobotsTeam(EyeTeam::Color color) {
+EyeTeam *WorldState::getRawRobotsTeamMutable(EyeTeam::Color color) {
+  // .find() returns an iterator, .value() gets the object
+  return &(_rawRobotsTeam.find(color).value());
+}
+
+EyeTeam *WorldState::getTrackedRobotsTeamMutable(EyeTeam::Color color) {
   // .find() returns an iterator, .value() gets the object
   return &(_rawRobotsTeam.find(color).value());
 }
@@ -30,6 +35,15 @@ const EyeTeam *WorldState::getRawRobotsTeam(EyeTeam::Color color) const {
   // Use .constFind() because this is a const method
   auto it = _rawRobotsTeam.constFind(color);
   if (it != _rawRobotsTeam.constEnd()) {
+    return &it.value();
+  }
+  return nullptr;
+}
+
+const EyeTeam *WorldState::getTrackedRobotsTeam(EyeTeam::Color color) const {
+  // Use .constFind() because this is a const method
+  auto it = _trackedRobotsTeam.constFind(color);
+  if (it != _trackedRobotsTeam.constEnd()) {
     return &it.value();
   }
   return nullptr;

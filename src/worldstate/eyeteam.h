@@ -4,25 +4,29 @@
 #include <QHash>
 #include <src/worldstate/robot.h>
 
+#define FIRST_TEAM 0
+#define LAST_TEAM 1
+
 class EyeTeam {
 public:
   // A team's possible colors
-  enum class Color { YELLOW, BLUE };
+  enum class Color { YELLOW = 0, BLUE = 1 };
 
   EyeTeam(Color teamColor);
+  EyeTeam();
   ~EyeTeam();
 
   /**
    * @brief Sets the color of the team.
    * @param newColor The new color for the team.
    */
-  void setColor(Color newColor);
+  // void setColor(Color newColor);
 
   /**
    * @brief Gets the color of the team.
    * @return The current color of the team.
    */
-  Color getColor() const;
+  // Color getColor() const;
 
   /**
    * @brief Adds a new robot to the team.
@@ -159,7 +163,7 @@ private:
   QHash<int, Robot> _team;
 
   // The color of the team
-  Color _color;
+  // Color _color;
 };
 
 #endif // EYETEAM_H

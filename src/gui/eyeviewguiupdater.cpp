@@ -22,6 +22,9 @@
 #include "eyeviewguiupdater.h"
 #include "src/entity/eyeupdater/eyeupdater.h"
 #include "src/gui/soccerview/soccerview.h"
+#include "src/worldstate/eyeteam.h"
+#include <qlist.h>
+#include <qmap.h>
 
 using namespace EyeGUI;
 
@@ -45,11 +48,18 @@ void EyeViewUpdater::loop() {
   if (_eyeUpdater->hasDetectionUpdates(VIEW_RESETTIME)) {
 
     // Get objects from EyeUpdater
-    QList<Robot *> objRobots = _eyeUpdater->getRobotObjects();
+    // QList<Robot *> objRobots = _eyeUpdater->getRobotObjects();
+    QMap<EyeTeam::Color, const EyeTeam *> teams;
+    EyeTeam::Color blue = EyeTeam::Color::BLUE;
+    EyeTeam::Color yellow = EyeTeam::Color::YELLOW;
+    teams.find(blue).value() =
+        _eyeUpdater->getWorldState().getTrackedRobotsTeam(blue);
+    teams.find(yellow).value() =
+        _eyeUpdater->getWorldState().getTrackedRobotsTeam(yellow);
     Ball *objBall = _eyeUpdater->getBallObject();
 
     // Update detection view
-    _view->updateDetection(objRobots, objBall);
+    _view->updateDetection(teams, objBall);
 
   } else {
     // Clear detection view

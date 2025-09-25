@@ -5,7 +5,10 @@
 // Define a logging category for this class.
 Q_LOGGING_CATEGORY(EYETEAM, "worldstate.eyeteam")
 
-EyeTeam::EyeTeam(Color teamColor) : _color(teamColor) {}
+// EyeTeam::EyeTeam(Color teamColor) : _color(teamColor) {}
+EyeTeam::EyeTeam(Color teamColor) {}
+
+EyeTeam::EyeTeam() {};
 
 EyeTeam::~EyeTeam() {}
 
@@ -102,7 +105,7 @@ bool EyeTeam::isRobotInGame(int robotId) const {
   return it.value().isInGame();
 }
 
-EyeTeam::Color EyeTeam::getColor() const { return _color; }
+// EyeTeam::Color EyeTeam::getColor() const { return _color; }
 
 // --- Setter Method Implementations ---
 
@@ -183,4 +186,4 @@ bool EyeTeam::setRobotInGameStatus(int robotId, bool inGame) {
   return true;
 }
 
-void EyeTeam::setColor(Color newColor) { _color = newColor; }
+// void EyeTeam::setColor(Color newColor) { _color = newColor; }

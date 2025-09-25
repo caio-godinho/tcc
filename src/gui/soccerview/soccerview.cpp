@@ -21,6 +21,7 @@
 //========================================================================
 
 #include "src/worldstate/eyeteam.h"
+#include <qhash.h>
 #include <qlist.h>
 #pragma GCC diagnostic ignored "-Wunused-parameter"
 
@@ -779,7 +780,7 @@ void GLSoccerView::updateFieldGeometry(const SSL_GeometryFieldSize &fieldSize) {
   graphicsMutex.unlock();
 }
 
-void GLSoccerView::updateDetection(QMap<EyeTeam::Color, QList<Robot *>> &team,
+void GLSoccerView::updateDetection(QMap<EyeTeam::Color, EyeTeam *> &team,
                                    Ball *objBall) {
 
   graphicsMutex.lock();
@@ -815,10 +816,12 @@ void GLSoccerView::updateDetection(QMap<EyeTeam::Color, QList<Robot *>> &team,
   QVector<SoccerViewRobot> newRobotsFrame;
   EyeTeam::Color blue = EyeTeam::Color::BLUE;
   EyeTeam::Color yellow = EyeTeam::Color::YELLOW;
-  QList<Robot *> objRobots = team.value(EyeTeam::Color::BLUE);
+  // QList<Robot *> objRobots = team.value(EyeTeam::Color::BLUE);
   for (int c = static_cast<int>(yellow); c <= static_cast<int>(blue); c++) {
-    for (int i = 0; i < objRobots.size(); i++) {
-      Robot *objRobot = objRobots.at(i);
+    EyeTeam::Color currColor = static_cast<EyeTeam::Color>(c);
+    QHash<int, Robot> objRobots = team.value(currColor)->getRobots();
+    for (auto i = objRobots.begin(); i != objRobots.end(); i++) {
+      Robot *objRobot = &i.value();
 
       // Only robots that exists
       if (objRobot->getPosition().isUnknown())
