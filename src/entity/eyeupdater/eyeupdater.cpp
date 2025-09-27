@@ -23,6 +23,10 @@ QString EyeUpdater::name() {
 
 const WorldState &EyeUpdater::getWorldState() const { return _worldstate; }
 
+const Ball &EyeUpdater::getBallObject() const {
+  return _worldstate.getTrackedBalls().first();
+}
+
 // Helper function to update a team from a vision robot detection
 void updateTeamFromVision(const SSL_DetectionRobot &visionRobot,
                           EyeTeam &team) {
@@ -59,8 +63,8 @@ void EyeUpdater::updateRawWorld() {
       const SSL_DetectionRobot &visionRobot = frame.robots_blue(i);
       if (!visionRobot.has_confidence())
         continue;
-      updateTeamFromVision(visionRobot,
-                           *_worldstate.getRawRobotsTeam(EyeTeam::Color::BLUE));
+      updateTeamFromVision(visionRobot, *_worldstate.getRawRobotsTeamMutable(
+                                            EyeTeam::Color::BLUE));
     }
 
     // Update yellow team robots
@@ -68,8 +72,8 @@ void EyeUpdater::updateRawWorld() {
       const SSL_DetectionRobot &visionRobot = frame.robots_yellow(i);
       if (!visionRobot.has_confidence())
         continue;
-      updateTeamFromVision(
-          visionRobot, *_worldstate.getRawRobotsTeam(EyeTeam::Color::YELLOW));
+      updateTeamFromVision(visionRobot, *_worldstate.getRawRobotsTeamMutable(
+                                            EyeTeam::Color::YELLOW));
     }
 
     // Update balls
@@ -130,9 +134,29 @@ void EyeUpdater::printWorldState() {
   qCInfo(EYEUPDATER) << "-----------------------";
 }
 
+bool EyeUpdater::hasDetectionUpdates(int timeout) const {
+  return _newDetectionUpdates.tryAcquire(1, timeout);
+}
+
+bool EyeUpdater::hasGeometryUpdates() const {
+  return _newGeometryUpdates.tryAcquire();
+}
+
+SSL_GeometryFieldSize EyeUpdater::getFieldGeometry() const {
+  return _eyeClient->getGeometryData().field();
+}
+
 void EyeUpdater::loop() {
   updateRawWorld();
   printWorldState();
+
+  // Detection Release update
+  if (_newDetectionUpdates.available() == 0)
+    _newDetectionUpdates.release();
+
+  // Geometry Release update
+  if (_newGeometryUpdates.available() == 0)
+    _newGeometryUpdates.release();
 }
 
 void EyeUpdater::initialization() {}

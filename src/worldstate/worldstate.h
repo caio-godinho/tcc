@@ -44,6 +44,9 @@ public:
   const QList<Ball> &getRawBalls() const;
   QList<Ball> *getRawBallsMutable();
 
+  const QList<Ball> &getTrackedBalls() const;
+  QList<Ball> *getTrackedBallsMutable();
+
   void setRawRobotsTeam(EyeTeam::Color color, EyeTeam rawTeam);
   void setTrackedRobotsTeam(EyeTeam::Color color, EyeTeam trackedTeam);
 

@@ -14,6 +14,10 @@ set(EXECUTABLE "WREye")
 set(SRC_DIR "${PROJECT_SOURCE_DIR}/src")
 set(EXECUTABLE_OUTPUT_PATH "${PROJECT_SOURCE_DIR}/bin")
 
+# Setting Qt-specific configs
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
+
 # Compiler and linker flags config
 add_library(COMPILER_FLAGS INTERFACE)
 target_compile_features(COMPILER_FLAGS INTERFACE cxx_std_23)
@@ -68,6 +72,8 @@ target_link_libraries(
     Qt6::Core 
     Qt6::Gui
     Qt6::OpenGLWidgets
+    OpenGL 
+    GLU 
     omniORB4 
     GEARSystem 
     omnithread
@@ -75,7 +81,7 @@ target_link_libraries(
 )
 
 # Third-party libraries config
-find_package(Qt6 REQUIRED COMPONENTS Core Gui OpenGLWidgets)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui OpenGLWidgets OpenGL)
 find_package(Protobuf REQUIRED)
 
 target_compile_definitions(${EXECUTABLE}

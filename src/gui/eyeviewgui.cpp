@@ -59,7 +59,7 @@ EyeViewGUI::~EyeViewGUI() {
 void EyeViewGUI::setupGUI() {
   // Config layout
   _tabLayout = new QVBoxLayout();
-  _tabLayout->setMargin(0);
+  _tabLayout->setContentsMargins(0, 0, 0, 0);
   this->setLayout(_tabLayout);
 
   // Button on/off

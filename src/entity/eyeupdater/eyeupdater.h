@@ -25,9 +25,11 @@
 #include "3rdparty/proto/messages_robocup_ssl_detection.pb.h"
 #include "src/entity/entity.h"
 #include "src/entity/eyeclient/ssleyeclient.h"
+#include "src/utils/fieldarea.h"
 #include "src/worldstate/worldstate.h"
 #include <qcontainerfwd.h>
 #include <qlist.h>
+#include <qsemaphore.h>
 
 class EyeUpdater : public Entity {
 public:
@@ -37,6 +39,17 @@ public:
   QString name();
 
   const WorldState &getWorldState() const;
+
+  const Ball &getBallObject() const;
+
+  bool hasDetectionUpdates(int timeout) const;
+  bool hasGeometryUpdates() const;
+
+  SSL_GeometryFieldSize getFieldGeometry() const;
+  void setFieldLimit(FieldAreas::FieldArea fieldLimit) {
+    _fieldLimit = fieldLimit;
+  }
+  FieldAreas::FieldArea fieldLimit() const { return _fieldLimit; }
 
 private:
   void initialization(); // Called on the beginning of the run() method
@@ -49,6 +62,9 @@ private:
   WorldState _worldstate;
   SSLEyeClient *_eyeClient;
   QList<SSL_DetectionFrame> _camerasCurrFrames;
+  mutable QSemaphore _newDetectionUpdates;
+  mutable QSemaphore _newGeometryUpdates;
+  FieldAreas::FieldArea _fieldLimit;
 };
 
 #endif // EYEUPDATER.H

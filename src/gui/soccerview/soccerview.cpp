@@ -780,8 +780,8 @@ void GLSoccerView::updateFieldGeometry(const SSL_GeometryFieldSize &fieldSize) {
   graphicsMutex.unlock();
 }
 
-void GLSoccerView::updateDetection(QMap<EyeTeam::Color, EyeTeam *> &team,
-                                   Ball *objBall) {
+void GLSoccerView::updateDetection(QMap<EyeTeam::Color, const EyeTeam *> &team,
+                                   const Ball *objBall) {
 
   graphicsMutex.lock();
 

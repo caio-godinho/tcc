@@ -29,6 +29,7 @@ EyeTeam *WorldState::getTrackedRobotsTeamMutable(EyeTeam::Color color) {
 
 QList<Ball> *WorldState::getRawBallsMutable() { return &_rawBalls; }
 
+QList<Ball> *WorldState::getTrackedBallsMutable() { return &_trackedBalls; }
 // --- Const Getters ---
 
 const EyeTeam *WorldState::getRawRobotsTeam(EyeTeam::Color color) const {
@@ -50,3 +51,4 @@ const EyeTeam *WorldState::getTrackedRobotsTeam(EyeTeam::Color color) const {
 }
 
 const QList<Ball> &WorldState::getRawBalls() const { return _rawBalls; }
+const QList<Ball> &WorldState::getTrackedBalls() const { return _trackedBalls; }

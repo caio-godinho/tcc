@@ -56,7 +56,7 @@ void EyeViewUpdater::loop() {
         _eyeUpdater->getWorldState().getTrackedRobotsTeam(blue);
     teams.find(yellow).value() =
         _eyeUpdater->getWorldState().getTrackedRobotsTeam(yellow);
-    Ball *objBall = _eyeUpdater->getBallObject();
+    const Ball *objBall = &_eyeUpdater->getBallObject();
 
     // Update detection view
     _view->updateDetection(teams, objBall);
