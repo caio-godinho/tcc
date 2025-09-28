@@ -111,7 +111,7 @@ else()
 endif()
 
 # Option to enable/disable building tests
-option(BUILD_TESTING "Build the tests for this project" false)
+option(BUILD_TESTING "Build the tests for this project" true)
 if(BUILD_TESTING)
   message(STATUS "${COL_GREEN}Testing activated${COL_RESET}")
   add_subdirectory(tests)

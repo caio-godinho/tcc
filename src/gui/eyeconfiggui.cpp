@@ -24,6 +24,9 @@
 #include "src/entity/eyeupdater/eyeupdater.h"
 #include "src/gui/eyeviewgui.h"
 #include "src/utils/fieldtype.h"
+#include <qloggingcategory.h>
+
+Q_LOGGING_CATEGORY(EYECONFIGGUI, "EYECONFIGGUI")
 
 using namespace EyeGUI;
 
@@ -37,8 +40,12 @@ EyeConfigGUI::EyeConfigGUI(EyeClient *eyeClient, EyeUpdater *eyeUpdater,
   // Sets the object name
   this->setObjectName(this->metaObject()->className());
 
+  qCDebug(EYECONFIGGUI) << "STARTING EYECONFIGGUI SETUPGUI";
+
   // Setups the GUI
   setupGUI();
+
+  qCDebug(EYECONFIGGUI) << "FINISHED EYECONFIGGUI SETUPGUI";
 
   // Load values to interface
   loadValuesToGUI();

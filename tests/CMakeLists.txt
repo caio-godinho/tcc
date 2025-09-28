@@ -19,7 +19,8 @@ list(REMOVE_ITEM TEST_PROJECT_SOURCES "${PROJECT_SOURCE_DIR}/src/main.cpp")
 # Define the test executable
 add_executable(${TEST_EXECUTABLE} 
     # test_eyeclient.cpp
-    test_eyeupdater.cpp
+    # test_eyeupdater.cpp
+    test_gui.cpp
     ${TEST_PROJECT_SOURCES}
 )
 
@@ -36,10 +37,14 @@ target_link_libraries(
     ${TEST_EXECUTABLE} PRIVATE 
     COMPILER_FLAGS 
     Qt6::Core 
+    Qt6::Gui
+    Qt6::OpenGLWidgets
+    OpenGL 
+    GLU 
     omniORB4 
     GEARSystem 
     omnithread
-    protobuf::libprotobuf 
+    protobuf::libprotobuf    
 )
 
 target_compile_definitions(${TEST_EXECUTABLE}

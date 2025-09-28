@@ -148,7 +148,7 @@ SSL_GeometryFieldSize EyeUpdater::getFieldGeometry() const {
 
 void EyeUpdater::loop() {
   updateRawWorld();
-  printWorldState();
+  // printWorldState();
 
   // Detection Release update
   if (_newDetectionUpdates.available() == 0)

@@ -24,6 +24,9 @@
 #include "src/entity/eyeupdater/eyeupdater.h"
 #include "src/gui/eyeconfiggui.h"
 #include "src/gui/eyeviewgui.h"
+#include <qloggingcategory.h>
+
+Q_LOGGING_CATEGORY(MAINGUI, "MAIN_GUI")
 
 using namespace EyeGUI;
 
@@ -44,9 +47,10 @@ MainGUI::MainGUI(FieldTypes::FieldType fieldType, EyeClient *eyeClient,
 MainGUI::~MainGUI() {}
 
 void MainGUI::setupGUI() {
+  qCDebug(MAINGUI) << "Started setupGUI";
   // Window config
   this->setWindowTitle("[WREye] MainGUI");
-  this->setWindowIcon(QIcon("/usr/share/warthog-robotics/logos/wr_logo.svg"));
+  // this->setWindowIcon(QIcon("/usr/share/warthog-robotics/logos/wr_logo.svg"));
 
   // Set layout
   _windowLayout = new QVBoxLayout();
@@ -71,7 +75,11 @@ void MainGUI::setupGUI() {
   _tab_eyeView = new EyeViewGUI(_fieldType, _eyeUpdater);
   _tab_eyeConfig = new EyeConfigGUI(_eyeClient, _eyeUpdater, _tab_eyeView);
 
+  qCDebug(MAINGUI) << "CREATED EyeConfigGUI";
+
   // Add tabs to tabs widget
   _windowTabs->addTab(_tab_eyeView, QIcon(":/fieldAll.png"), "EyeView");
   _windowTabs->addTab(_tab_eyeConfig, QIcon(":/eye.png"), "EyeConfig");
+
+  qCDebug(MAINGUI) << "Finished setupGUI";
 }
