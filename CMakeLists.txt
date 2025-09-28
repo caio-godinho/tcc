@@ -29,7 +29,7 @@ target_compile_options(COMPILER_FLAGS INTERFACE
     $<${gcc_like_cxx}:-Wall;-Wextra;-Wshadow;-Wformat=2;-Wunused>
     $<${msvc_cxx}:/W4>
     $<$<CONFIG:Debug>:-g>
-    $<$<CONFIG:Release>:-O3;-march=native;-DNDEBUG>
+    $<$<CONFIG:Release>:-O3;-march=native;-DNDEBUG;-DQT_NO_DEBUG_OUTPUT>
     $<$<CONFIG:RelWithDebInfo>:-O2;-g>
 )
 
@@ -38,7 +38,7 @@ target_link_options(COMPILER_FLAGS INTERFACE
 )
 
 if(NOT CMAKE_BUILD_TYPE) # Set compile flags if none are specified
-    set(CMAKE_CXX_FLAGS "-g -O2")
+    set(CMAKE_CXX_FLAGS "-g -O2 -DQT_NO_DEBUG_OUTPUT")
 endif()
 
 
@@ -107,7 +107,7 @@ set(COL_RESET   "${ESC}[0m")
 if(CMAKE_BUILD_TYPE)
   message(STATUS "Build Type: ${COL_GREEN}${CMAKE_BUILD_TYPE}${COL_RESET}")
 else()
-  message(STATUS "Build Type: ${COL_YELLOW}Not Set (using default)${COL_RESET}")
+    message(STATUS "Build Type: ${COL_YELLOW}Not Set, using default flags: ${CMAKE_CXX_FLAGS} ${COL_RESET}")
 endif()
 
 # Option to enable/disable building tests
