@@ -24,9 +24,12 @@
 #include "src/gui/soccerview/soccerview.h"
 #include "src/worldstate/eyeteam.h"
 #include <qlist.h>
+#include <qloggingcategory.h>
 #include <qmap.h>
 
 using namespace EyeGUI;
+
+Q_LOGGING_CATEGORY(EYEGUI, "[EYEGUI]")
 
 QString EyeViewUpdater::name() { return "EyeViewUpdater"; }
 
@@ -46,17 +49,17 @@ void EyeViewUpdater::loop() {
 
   // Check if EyeUpdater has new detection updates
   if (_eyeUpdater->hasDetectionUpdates(VIEW_RESETTIME)) {
-
+    // TODO: Get tracked objects instead of raw ones
     // Get objects from EyeUpdater
-    // QList<Robot *> objRobots = _eyeUpdater->getRobotObjects();
     QMap<EyeTeam::Color, const EyeTeam *> teams;
     EyeTeam::Color blue = EyeTeam::Color::BLUE;
     EyeTeam::Color yellow = EyeTeam::Color::YELLOW;
-    teams.find(blue).value() =
-        _eyeUpdater->getWorldState().getTrackedRobotsTeam(blue);
-    teams.find(yellow).value() =
-        _eyeUpdater->getWorldState().getTrackedRobotsTeam(yellow);
-    const Ball *objBall = &_eyeUpdater->getBallObject();
+    teams[blue] = _eyeUpdater->getWorldState().getRawRobotsTeam(blue);
+    teams[yellow] = _eyeUpdater->getWorldState().getRawRobotsTeam(yellow);
+
+    // Get list of Balls instead of just one, in case there are more balls in
+    // field
+    const Ball *objBall = &_eyeUpdater->getRawBallObject();
 
     // Update detection view
     _view->updateDetection(teams, objBall);

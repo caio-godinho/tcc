@@ -7,10 +7,10 @@
 #include <QLoggingCategory>
 #include <qloggingcategory.h>
 
-Q_LOGGING_CATEGORY(MAIN_TEST_GUI, "MAIN_TEST_GUI")
+Q_LOGGING_CATEGORY(MAIN_TEST_GUI, "[MAIN_TEST_GUI]")
 
 int main(int argc, char *argv[]) {
-  QApplication a(argc, argv);
+  QApplication app(argc, argv);
 
   // Use the real SSL Eye Client to connect to the vision system
   SSLEyeClient client = SSLEyeClient(10020);
@@ -30,17 +30,16 @@ int main(int argc, char *argv[]) {
   EyeGUI::MainGUI mainGUI =
       EyeGUI::MainGUI(FieldTypes::FieldType::VISION, &client, &updater);
 
-  qCInfo(MAIN_TEST_GUI) << "GUI is running. Press Ctrl+C to exit.";
-
   // Start GUI
   mainGUI.show();
 
   // Run app
   // a.exec() starts the Qt event loop, which is necessary for threads and other
   // Qt functionalities to work correctly. It keeps the application alive.
-  a.exec();
+  app.exec();
 
   // Close GUI
   mainGUI.close();
+
   return 0;
 }

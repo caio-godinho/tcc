@@ -40,7 +40,8 @@ public:
 
   const WorldState &getWorldState() const;
 
-  const Ball &getBallObject() const;
+  const Ball &getTrackedBallObject() const;
+  const Ball &getRawBallObject() const;
 
   bool hasDetectionUpdates(int timeout) const;
   bool hasGeometryUpdates() const;

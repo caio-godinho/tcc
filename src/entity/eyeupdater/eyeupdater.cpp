@@ -10,7 +10,7 @@
 
 #define MM2METER (1.0 / 1000.0)
 
-Q_LOGGING_CATEGORY(EYEUPDATER, "EYEUPDATER");
+Q_LOGGING_CATEGORY(EYEUPDATER, "[EYEUPDATER]");
 
 EyeUpdater::EyeUpdater(SSLEyeClient *eyeClient) : _eyeClient(eyeClient) {}
 
@@ -23,7 +23,11 @@ QString EyeUpdater::name() {
 
 const WorldState &EyeUpdater::getWorldState() const { return _worldstate; }
 
-const Ball &EyeUpdater::getBallObject() const {
+const Ball &EyeUpdater::getRawBallObject() const {
+  return _worldstate.getRawBalls().first();
+}
+
+const Ball &EyeUpdater::getTrackedBallObject() const {
   return _worldstate.getTrackedBalls().first();
 }
 
@@ -48,10 +52,6 @@ void updateTeamFromVision(const SSL_DetectionRobot &visionRobot,
 
 // If vision has updates, update the raw data of world objects
 void EyeUpdater::updateRawWorld() {
-  if (!_eyeClient || !_eyeClient->hasDetectionUpdate()) {
-    return;
-  }
-
   _camerasCurrFrames = _eyeClient->getDetectionData();
 
   // Clear previous raw ball data
@@ -147,16 +147,19 @@ SSL_GeometryFieldSize EyeUpdater::getFieldGeometry() const {
 }
 
 void EyeUpdater::loop() {
-  updateRawWorld();
-  // printWorldState();
+  if (_eyeClient && _eyeClient->hasDetectionUpdate()) {
+    updateRawWorld();
+    // printWorldState();
+    // Detection Release update
+    if (_newDetectionUpdates.available() == 0)
+      _newDetectionUpdates.release();
+  }
 
-  // Detection Release update
-  if (_newDetectionUpdates.available() == 0)
-    _newDetectionUpdates.release();
-
-  // Geometry Release update
-  if (_newGeometryUpdates.available() == 0)
-    _newGeometryUpdates.release();
+  if (_eyeClient && _eyeClient->hasGeometryUpdate()) {
+    // Geometry Release update
+    // if (_newGeometryUpdates.available() == 0)
+    //   _newGeometryUpdates.release();
+  }
 }
 
 void EyeUpdater::initialization() {}
