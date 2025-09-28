@@ -43,6 +43,9 @@ public:
   const Ball &getTrackedBallObject() const;
   const Ball &getRawBallObject() const;
 
+  bool isRawBallListEmpty() const;
+  bool isTrackedBallListEmpty() const;
+
   bool hasDetectionUpdates(int timeout) const;
   bool hasGeometryUpdates() const;
 

@@ -7,7 +7,7 @@
 class GameObject {
 public:
   GameObject();
-  // Virtual destructor is crucial for a base class
+  GameObject(float conf, Position pos, Velocity vel);
   virtual ~GameObject();
 
   // --- Common Getter Methods ---

@@ -2,10 +2,12 @@
 #define BALL_H
 
 #include "src/worldstate/gameobject.h"
+#include <GEARSystem/Types/velocity.hh>
 
 class Ball : public GameObject {
 public:
   Ball();
+  Ball(float confidence, Position pos, Velocity vel, int area);
   ~Ball();
 
   // --- Getter Methods ---

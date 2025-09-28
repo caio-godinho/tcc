@@ -2,6 +2,9 @@
 
 GameObject::GameObject() : _confidence(0.0f) {}
 
+GameObject::GameObject(float conf, Position pos, Velocity vel)
+    : _confidence(conf), _position(pos), _velocity(vel) {}
+
 GameObject::~GameObject() {}
 
 // --- Getter Implementations ---

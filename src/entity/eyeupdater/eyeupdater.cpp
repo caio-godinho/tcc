@@ -31,6 +31,14 @@ const Ball &EyeUpdater::getTrackedBallObject() const {
   return _worldstate.getTrackedBalls().first();
 }
 
+bool EyeUpdater::isRawBallListEmpty() const {
+  return _worldstate.getRawBalls().isEmpty();
+}
+
+bool EyeUpdater::isTrackedBallListEmpty() const {
+  return _worldstate.getTrackedBalls().isEmpty();
+}
+
 // Helper function to update a team from a vision robot detection
 void updateTeamFromVision(const SSL_DetectionRobot &visionRobot,
                           EyeTeam &team) {

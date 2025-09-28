@@ -23,6 +23,7 @@
 #include "src/entity/eyeupdater/eyeupdater.h"
 #include "src/gui/soccerview/soccerview.h"
 #include "src/worldstate/eyeteam.h"
+#include <GEARSystem/Types/velocity.hh>
 #include <qlist.h>
 #include <qloggingcategory.h>
 #include <qmap.h>
@@ -59,7 +60,14 @@ void EyeViewUpdater::loop() {
 
     // Get list of Balls instead of just one, in case there are more balls in
     // field
-    const Ball *objBall = &_eyeUpdater->getRawBallObject();
+    const Ball *objBall;
+    const Ball unknownBall =
+        Ball(0.0f, Position(false, 0, 0, 0), Velocity(false, 0, 0), 0);
+    if (_eyeUpdater->isRawBallListEmpty()) {
+      objBall = &unknownBall;
+    } else {
+      objBall = &_eyeUpdater->getRawBallObject();
+    }
 
     // Update detection view
     _view->updateDetection(teams, objBall);
