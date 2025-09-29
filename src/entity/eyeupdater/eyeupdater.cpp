@@ -165,8 +165,8 @@ void EyeUpdater::loop() {
 
   if (_eyeClient && _eyeClient->hasGeometryUpdate()) {
     // Geometry Release update
-    // if (_newGeometryUpdates.available() == 0)
-    //   _newGeometryUpdates.release();
+    if (_newGeometryUpdates.available() == 0)
+      _newGeometryUpdates.release();
   }
 }
 
