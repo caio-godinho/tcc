@@ -20,7 +20,7 @@ int main(int argc, char *argv[]) {
 
   // Set the frequency of the updater's loop (e.g., 60 times per second)
   updater.setLoopFrequency(60);
-  client.setLoopFrequency(60);
+  // client.setLoopFrequency(60);
 
   qCDebug(MAIN_TEST_GUI) << "Starting Client and Updater";
   client.start();

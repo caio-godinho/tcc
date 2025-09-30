@@ -23,11 +23,14 @@
 #include "src/worldstate/eyeteam.h"
 #include <qhash.h>
 #include <qlist.h>
+#include <qloggingcategory.h>
 #pragma GCC diagnostic ignored "-Wunused-parameter"
 
 #include "soccerview.h"
 #include "util/field_default_constants.h"
 #include "util/timer.h"
+
+Q_LOGGING_CATEGORY(SOCCERVIEW, "[SOCCERVIEW]")
 
 GLSoccerView::FieldDimensions::FieldDimensions()
     : field_length(FieldConstantsRoboCup2015::kFieldLength),
@@ -849,7 +852,14 @@ void GLSoccerView::updateDetection(QMap<EyeTeam::Color, const EyeTeam *> &team,
 
   // BALL: only if exists
   if (objBall->getPosition().isUnknown() == false) {
+    // static int count = 0;
+    // qCDebug(SOCCERVIEW) << "IS KNOWN" << count;
+    // count++;
+
     vector2d newBallFrame;
+    // float xpos = objBall->getPosition().x();
+    // float ypos = objBall->getPosition().y();
+    // qCDebug(SOCCERVIEW) << "X: " << xpos << " Y: " << ypos;
 
     newBallFrame.set(objBall->getPosition().x() * METER2MM,
                      objBall->getPosition().y() * METER2MM);

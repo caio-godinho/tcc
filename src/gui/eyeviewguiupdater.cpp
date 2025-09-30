@@ -50,6 +50,7 @@ void EyeViewUpdater::loop() {
 
   // Check if EyeUpdater has new detection updates
   if (_eyeUpdater->hasDetectionUpdates(VIEW_RESETTIME)) {
+    // qCDebug(EYEGUI) << "Has Detection";
     // TODO: Get tracked objects instead of raw ones
     // Get objects from EyeUpdater
     QMap<EyeTeam::Color, const EyeTeam *> teams;
@@ -58,8 +59,8 @@ void EyeViewUpdater::loop() {
     teams[blue] = _eyeUpdater->getWorldState().getRawRobotsTeam(blue);
     teams[yellow] = _eyeUpdater->getWorldState().getRawRobotsTeam(yellow);
 
-    // Get list of Balls instead of just one, in case there are more balls in
-    // field
+    // TODO: Get list of Balls instead of just one, in case there are more balls
+    // in field
     const Ball *objBall;
     const Ball unknownBall =
         Ball(0.0f, Position(false, 0, 0, 0), Velocity(false, 0, 0), 0);
