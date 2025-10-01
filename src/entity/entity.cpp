@@ -39,7 +39,7 @@ void Entity::run() {
 
     if (loopTime() > 0) {
       long rest = loopTime() - t.timemsec();
-      if (rest >= 0)
+      if (rest >= 0.0l)
         msleep(rest);
       else
         std::cout << "[TIMER OVEREXTENDED] " << name().toStdString() << " for "

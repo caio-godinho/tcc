@@ -47,7 +47,7 @@ EyeViewGUI::EyeViewGUI(FieldTypes::FieldType fieldType, EyeUpdater *eyeUpdater,
 
   // EyeViewUpdater thread
   _viewUpdater = new EyeViewUpdater(_eyeUpdater, _view);
-  _viewUpdater->setLoopFrequency(60);
+  // _viewUpdater->setLoopFrequency(60);
   _viewUpdater->start();
 }
 
