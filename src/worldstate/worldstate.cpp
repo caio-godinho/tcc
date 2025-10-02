@@ -1,7 +1,7 @@
-#include "src/worldstate/eyeteam.h"
+#include "include/worldstate/worldstate.h"
+#include "include/worldstate/eyeteam.h"
 #include <QDebug>
 #include <qlist.h>
-#include <src/worldstate/worldstate.h>
 
 WorldState::WorldState() : _rawRobotsTeam(), _trackedRobotsTeam() {
   _rawRobotsTeam.insert(EyeTeam::Color::BLUE, EyeTeam(EyeTeam::Color::BLUE));

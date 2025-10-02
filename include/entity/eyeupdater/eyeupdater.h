@@ -23,10 +23,10 @@
 #define EYEUPDATER_H
 
 #include "3rdparty/proto/messages_robocup_ssl_detection.pb.h"
-#include "src/entity/entity.h"
-#include "src/entity/eyeclient/ssleyeclient.h"
-#include "src/utils/fieldarea.h"
-#include "src/worldstate/worldstate.h"
+#include "include/entity/entity.h"
+#include "include/entity/eyeclient/ssleyeclient.h"
+#include "include/utils/fieldarea.h"
+#include "include/worldstate/worldstate.h"
 #include <qcontainerfwd.h>
 #include <qlist.h>
 #include <qsemaphore.h>

@@ -1,6 +1,6 @@
+#include "include/worldstate/eyeteam.h"
 #include <QDebug>
 #include <QLoggingCategory>
-#include <src/worldstate/eyeteam.h>
 
 // Define a logging category for this class.
 Q_LOGGING_CATEGORY(EYETEAM, "worldstate.eyeteam")

@@ -1,7 +1,7 @@
-#include "src/entity/eyeclient/ssleyeclient.h"
-#include "src/entity/eyeupdater/eyeupdater.h"
-#include "src/gui/maingui.h"
-#include "src/utils/fieldtype.h"
+#include "include/entity/eyeclient/ssleyeclient.h"
+#include "include/entity/eyeupdater/eyeupdater.h"
+#include "include/gui/maingui.h"
+#include "include/utils/fieldtype.h"
 #include <QCoreApplication>
 #include <QDebug>
 #include <QLoggingCategory>

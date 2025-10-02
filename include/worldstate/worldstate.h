@@ -22,12 +22,12 @@
 #ifndef WORLDSTATE_H
 #define WORLDSTATE_H
 
+#include "include/worldstate/ball.h"
+#include "include/worldstate/eyeteam.h"
 #include <3rdparty/proto/messages_robocup_ssl_detection.pb.h>
 #include <QList>
 #include <QMap>
 #include <qlist.h>
-#include <src/worldstate/ball.h>
-#include <src/worldstate/eyeteam.h>
 
 class WorldState {
 public:

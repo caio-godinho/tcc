@@ -26,8 +26,8 @@
 #include <QtGui>
 #include <QtWidgets>
 
-#include "src/entity/eyebase.h"
-#include "src/utils/fieldtype.h"
+#include "include/entity/eyebase.h"
+#include "include/utils/fieldtype.h"
 
 namespace EyeGUI {
 

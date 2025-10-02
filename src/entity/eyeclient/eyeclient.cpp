@@ -19,8 +19,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  ***/
 
-#include "eyeclient.h"
-#include <iostream>
+#include "include/entity/eyeclient/eyeclient.h"
 
 QString EyeClient::name() { return "EyeClient"; }
 

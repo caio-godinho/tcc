@@ -19,8 +19,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  ***/
 
-#include "entity.h"
-#include "src/utils/wrtimer.h"
+#include "include/entity/entity.h"
+#include "include/utils/wrtimer.h"
 #include <iostream>
 
 Entity::Entity(QObject *parent) : QThread(parent) {

@@ -22,8 +22,8 @@
 #ifndef EYECONFIG_HH
 #define EYECONFIG_HH
 
-#include "src/entity/eyebase.h"
-#include "src/utils/fieldarea.h"
+#include "include/entity/eyebase.h"
+#include "include/utils/fieldarea.h"
 #include <QtCore>
 #include <QtGui>
 #include <QtWidgets>

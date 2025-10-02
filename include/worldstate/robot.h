@@ -1,7 +1,7 @@
 #ifndef ROBOT_H
 #define ROBOT_H
 
-#include "src/worldstate/gameobject.h"
+#include "include/worldstate/gameobject.h"
 #include <GEARSystem/Types/angle.hh>
 #include <GEARSystem/Types/angularspeed.hh>
 

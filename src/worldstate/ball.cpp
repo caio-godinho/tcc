@@ -1,5 +1,5 @@
-#include "src/worldstate/ball.h"
-#include "src/worldstate/gameobject.h"
+#include "include/worldstate/ball.h"
+#include "include/worldstate/gameobject.h"
 #include <GEARSystem/Types/velocity.hh>
 
 Ball::Ball() : _area(0) {}

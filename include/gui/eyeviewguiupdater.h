@@ -19,46 +19,35 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  ***/
 
-#ifndef EYEGUI_H
-#define EYEGUI_H
+#ifndef EYEVIEWUPDATER_HH
+#define EYEVIEWUPDATER_HH
 
-#include <QtCore>
-#include <QtGui>
-#include <QtWidgets/QtWidgets>
-
-#include "src/entity/eyebase.h"
-#include "src/utils/fieldtype.h"
+#include "include/entity/entity.h"
+#include "include/entity/eyebase.h"
 
 namespace EyeGUI {
 
-class MainGUI : public QWidget {
-  Q_OBJECT
+#define VIEW_RESETTIME 500 // ms
+
+class EyeViewUpdater : public Entity {
 public:
-  MainGUI(FieldTypes::FieldType fieldType, EyeClient *eyeClient,
-          EyeUpdater *eyeUpdater, QWidget *parent = 0);
-  virtual ~MainGUI();
+  EyeViewUpdater(EyeUpdater *eyeUpdater, GLSoccerView *view);
+  virtual ~EyeViewUpdater();
+
+  QString name();
 
 private:
-  // Controlled systems
-  EyeClient *_eyeClient;
+  // Source
   EyeUpdater *_eyeUpdater;
 
-  // Secondary GUIs (tabs)
-  EyeGUI::EyeConfigGUI *_tab_eyeConfig;
-  EyeGUI::EyeViewGUI *_tab_eyeView;
+  // Destination
+  GLSoccerView *_view;
 
-  // Main layout
-  QVBoxLayout *_windowLayout;
-  QTabWidget *_windowTabs;
-  QLabel *_wrInfo;
-
-  // Internal
-  FieldTypes::FieldType _fieldType;
-
-  // GUI
-  void setupGUI();
+  void initialization();
+  void loop();
+  void finalization();
 };
 
 } // namespace EyeGUI
 
-#endif // EYEGUI_H
+#endif // EYEVIEWUPDATER_HH

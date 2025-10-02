@@ -20,15 +20,15 @@
 */
 //========================================================================
 
-#include "src/worldstate/eyeteam.h"
+#include "include/worldstate/eyeteam.h"
 #include <qhash.h>
 #include <qlist.h>
 #include <qloggingcategory.h>
 #pragma GCC diagnostic ignored "-Wunused-parameter"
 
-#include "soccerview.h"
-#include "util/field_default_constants.h"
-#include "util/timer.h"
+#include "include/gui/soccerview/soccerview.h"
+#include "include/gui/soccerview/util/field_default_constants.h"
+#include "include/gui/soccerview/util/timer.h"
 
 Q_LOGGING_CATEGORY(SOCCERVIEW, "[SOCCERVIEW]")
 

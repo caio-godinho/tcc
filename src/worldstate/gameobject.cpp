@@ -1,4 +1,4 @@
-#include "gameobject.h"
+#include "include/worldstate/gameobject.h"
 
 GameObject::GameObject() : _confidence(0.0f) {}
 

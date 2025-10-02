@@ -19,10 +19,10 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  ***/
 
-#include "eyeviewguiupdater.h"
-#include "src/entity/eyeupdater/eyeupdater.h"
-#include "src/gui/soccerview/soccerview.h"
-#include "src/worldstate/eyeteam.h"
+#include "include/gui/eyeviewguiupdater.h"
+#include "include/entity/eyeupdater/eyeupdater.h"
+#include "include/gui/soccerview/soccerview.h"
+#include "include/worldstate/eyeteam.h"
 #include <GEARSystem/Types/velocity.hh>
 #include <qlist.h>
 #include <qloggingcategory.h>

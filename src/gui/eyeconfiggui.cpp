@@ -19,11 +19,11 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  ***/
 
-#include "eyeconfiggui.h"
-#include "src/entity/eyeclient/eyeclient.h"
-#include "src/entity/eyeupdater/eyeupdater.h"
-#include "src/gui/eyeviewgui.h"
-#include "src/utils/fieldtype.h"
+#include "include/gui/eyeconfiggui.h"
+#include "include/entity/eyeclient/eyeclient.h"
+#include "include/entity/eyeupdater/eyeupdater.h"
+#include "include/gui/eyeviewgui.h"
+#include "include/utils/fieldtype.h"
 #include <qloggingcategory.h>
 
 Q_LOGGING_CATEGORY(EYECONFIGGUI, "[EYECONFIGGUI]")

@@ -17,6 +17,7 @@ set(EXECUTABLE_OUTPUT_PATH "${PROJECT_SOURCE_DIR}/bin")
 # Setting Qt-specific configs
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
+set(CMAKE_AUTOUIC ON)
 
 # Compiler and linker flags config
 add_library(COMPILER_FLAGS INTERFACE)
@@ -54,9 +55,17 @@ file(GLOB_RECURSE PROJECT_SOURCES
     "${PROJECT_SOURCE_DIR}/config/*.cc"
 )
 
+set(MOC_HEADERS
+    ${PROJECT_SOURCE_DIR}/include/gui/maingui.h
+    ${PROJECT_SOURCE_DIR}/include/gui/eyeconfiggui.h
+    ${PROJECT_SOURCE_DIR}/include/gui/eyeviewgui.h
+    ${PROJECT_SOURCE_DIR}/include/gui/soccerview/soccerview.h
+)
+
 # Executable Target
 add_executable(${EXECUTABLE} 
     ${PROJECT_SOURCES}
+    ${MOC_HEADERS}
 )
 
 # Setup Include Directories

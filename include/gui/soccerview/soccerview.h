@@ -37,12 +37,11 @@
 #include <float.h>
 #include <math.h>
 
-#include "src/entity/eyebase.h"
-#include "src/utils/fieldtype.h"
-#include "src/utils/wrtimer.h"
-#include "src/worldstate/ball.h"
-#include "src/worldstate/eyeteam.h"
-#include "src/worldstate/robot.h"
+#include "include/entity/eyebase.h"
+#include "include/utils/fieldtype.h"
+#include "include/utils/wrtimer.h"
+#include "include/worldstate/ball.h"
+#include "include/worldstate/eyeteam.h"
 
 using namespace std;
 

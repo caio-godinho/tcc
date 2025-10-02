@@ -1,7 +1,7 @@
 #ifndef BALL_H
 #define BALL_H
 
-#include "src/worldstate/gameobject.h"
+#include "include/worldstate/gameobject.h"
 #include <GEARSystem/Types/velocity.hh>
 
 class Ball : public GameObject {

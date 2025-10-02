@@ -1,8 +1,8 @@
 #ifndef EYETEAM_H
 #define EYETEAM_H
 
+#include "include/worldstate/robot.h"
 #include <QHash>
-#include <src/worldstate/robot.h>
 
 #define FIRST_TEAM 0
 #define LAST_TEAM 1

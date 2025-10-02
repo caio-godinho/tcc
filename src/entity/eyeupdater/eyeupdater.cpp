@@ -1,12 +1,12 @@
+#include "include/entity/eyeupdater/eyeupdater.h"
+#include "include/entity/eyeclient/ssleyeclient.h"
+#include "include/worldstate/eyeteam.h"
+#include "include/worldstate/worldstate.h"
 #include <GEARSystem/Types/position.hh>
 #include <GEARSystem/Types/velocity.hh>
 #include <qdebug.h>
 #include <qlist.h>
 #include <qloggingcategory.h>
-#include <src/entity/eyeclient/ssleyeclient.h>
-#include <src/entity/eyeupdater/eyeupdater.h>
-#include <src/worldstate/eyeteam.h>
-#include <src/worldstate/worldstate.h>
 
 #define MM2METER (1.0 / 1000.0)
 

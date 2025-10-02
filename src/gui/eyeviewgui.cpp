@@ -19,9 +19,9 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  ***/
 
-#include "eyeviewgui.h"
-#include "src/gui/eyeviewguiupdater.h"
-#include "src/gui/soccerview/soccerview.h"
+#include "include/gui/eyeviewgui.h"
+#include "include/gui/eyeviewguiupdater.h"
+#include "include/gui/soccerview/soccerview.h"
 
 #define ENABLE_ICON ":/activate.png"
 #define ENABLE_TEXT "Enable EyeView redraw"

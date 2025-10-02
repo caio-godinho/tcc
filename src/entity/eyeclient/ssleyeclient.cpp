@@ -1,4 +1,4 @@
-#include "ssleyeclient.h"
+#include "include/entity/eyeclient/ssleyeclient.h"
 
 SSLEyeClient::SSLEyeClient(int visionPort) : EyeClient(visionPort) {
   _geometryPacket.Clear();

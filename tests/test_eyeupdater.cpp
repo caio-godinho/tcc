@@ -1,5 +1,5 @@
-#include "src/entity/eyeclient/ssleyeclient.h"
-#include "src/entity/eyeupdater/eyeupdater.h"
+#include "include/entity/eyeclient/ssleyeclient.h"
+#include "include/entity/eyeupdater/eyeupdater.h"
 #include <QCoreApplication>
 #include <QDebug>
 #include <QLoggingCategory>

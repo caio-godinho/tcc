@@ -26,7 +26,6 @@
 #include <QtGui>
 #include <float.h>
 #include <math.h>
-#include <stdio.h>
 
 #ifndef GL_TEXT_H
 #define GL_TEXT_H

@@ -22,7 +22,7 @@
 #ifndef __GVECTOR_H__
 #define __GVECTOR_H__
 
-#include <3rdparty/vision_client/util.h>
+#include "3rdparty/vision_client/util.h"
 #include <math.h>
 
 #define V3COMP(p) p.x, p.y, p.z
