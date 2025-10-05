@@ -61,17 +61,18 @@ void EyeViewUpdater::loop() {
 
     // TODO: Get list of Balls instead of just one, in case there are more balls
     // in field
-    const Ball *objBall;
+    Ball objBall;
     const Ball unknownBall =
         Ball(0.0f, Position(false, 0, 0, 0), Velocity(false, 0, 0), 0);
+    // TODO: Add mutex to get the ball
     if (_eyeUpdater->isRawBallListEmpty()) {
-      objBall = &unknownBall;
+      objBall = unknownBall;
     } else {
-      objBall = &_eyeUpdater->getRawBallObject();
+      objBall = _eyeUpdater->getRawBallObject();
     }
 
     // Update detection view
-    _view->updateDetection(teams, objBall);
+    _view->updateDetection(teams, &objBall);
 
   } else {
     // Clear detection view

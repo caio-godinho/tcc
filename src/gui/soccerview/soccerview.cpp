@@ -819,7 +819,6 @@ void GLSoccerView::updateDetection(QMap<EyeTeam::Color, const EyeTeam *> &team,
   QVector<SoccerViewRobot> newRobotsFrame;
   EyeTeam::Color blue = EyeTeam::Color::BLUE;
   EyeTeam::Color yellow = EyeTeam::Color::YELLOW;
-  // QList<Robot *> objRobots = team.value(EyeTeam::Color::BLUE);
   for (int c = static_cast<int>(yellow); c <= static_cast<int>(blue); c++) {
     EyeTeam::Color currColor = static_cast<EyeTeam::Color>(c);
     QHash<int, Robot> objRobots = team.value(currColor)->getRobots();

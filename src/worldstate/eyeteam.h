@@ -6,6 +6,7 @@
 
 #define FIRST_TEAM 0
 #define LAST_TEAM 1
+#define MAX_NUM_IDS 16
 
 class EyeTeam {
 public:
