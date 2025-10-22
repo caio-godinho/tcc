@@ -41,7 +41,7 @@ public:
    * @brief Retrieves the entire team of robots.
    * @return A const reference to the hash map of robots.
    */
-  const QHash<int, Robot> &getRobots() const;
+  QHash<int, Robot> &getRobots();
 
   /**
    * @brief Retrieves a specific robot from the team by its ID.

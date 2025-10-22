@@ -1,6 +1,9 @@
 #include "gameobject.h"
+#include <GEARSystem/Types/position.hh>
 
-GameObject::GameObject() : _confidence(0.0f) {}
+GameObject::GameObject()
+    : _confidence(0.0f), _position(false, 0.0f, 0.0f, 0.0f),
+      _velocity(false, 0.0f, 0.0f) {}
 
 GameObject::GameObject(float conf, Position pos, Velocity vel)
     : _confidence(conf), _position(pos), _velocity(vel) {}

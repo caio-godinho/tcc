@@ -17,6 +17,10 @@ WorldState::~WorldState() {}
 
 // --- Mutable Getters ---
 
+QMap<EyeTeam::Color, EyeTeam> *WorldState::getRawRobotsTeamsMutable() {
+  return &_rawRobotsTeam;
+}
+
 EyeTeam *WorldState::getRawRobotsTeamMutable(EyeTeam::Color color) {
   // .find() returns an iterator, .value() gets the object
   return &(_rawRobotsTeam.find(color).value());
@@ -32,19 +36,19 @@ QList<Ball> *WorldState::getRawBallsMutable() { return &_rawBalls; }
 QList<Ball> *WorldState::getTrackedBallsMutable() { return &_trackedBalls; }
 // --- Const Getters ---
 
-const EyeTeam *WorldState::getRawRobotsTeam(EyeTeam::Color color) const {
+EyeTeam *WorldState::getRawRobotsTeam(EyeTeam::Color color) {
   // Use .constFind() because this is a const method
-  auto it = _rawRobotsTeam.constFind(color);
-  if (it != _rawRobotsTeam.constEnd()) {
+  auto it = _rawRobotsTeam.find(color);
+  if (it != _rawRobotsTeam.end()) {
     return &it.value();
   }
   return nullptr;
 }
 
-const EyeTeam *WorldState::getTrackedRobotsTeam(EyeTeam::Color color) const {
+EyeTeam *WorldState::getTrackedRobotsTeam(EyeTeam::Color color) {
   // Use .constFind() because this is a const method
-  auto it = _trackedRobotsTeam.constFind(color);
-  if (it != _trackedRobotsTeam.constEnd()) {
+  auto it = _trackedRobotsTeam.find(color);
+  if (it != _trackedRobotsTeam.end()) {
     return &it.value();
   }
   return nullptr;

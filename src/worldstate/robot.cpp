@@ -1,6 +1,6 @@
 #include "src/worldstate/robot.h"
 
-Robot::Robot() : _robotId(0), _height(0.0f), _inGame(false) {}
+Robot::Robot() : GameObject(), _robotId(0), _height(0.0f), _inGame(false) {}
 
 Robot::~Robot() {}
 

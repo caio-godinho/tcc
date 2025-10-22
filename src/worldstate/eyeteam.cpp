@@ -2,10 +2,8 @@
 #include <QLoggingCategory>
 #include <src/worldstate/eyeteam.h>
 
-// Define a logging category for this class.
-Q_LOGGING_CATEGORY(EYETEAM, "worldstate.eyeteam")
+Q_LOGGING_CATEGORY(EYETEAM, "[EYETEAM]")
 
-// EyeTeam::EyeTeam(Color teamColor) : _color(teamColor) {}
 EyeTeam::EyeTeam(Color teamColor) {}
 
 EyeTeam::EyeTeam() {};
@@ -31,7 +29,7 @@ const Robot *EyeTeam::getRobot(int robotId) const {
   return nullptr;
 }
 
-const QHash<int, Robot> &EyeTeam::getRobots() const { return _team; }
+QHash<int, Robot> &EyeTeam::getRobots() { return _team; }
 
 // --- Getter Method Implementations ---
 

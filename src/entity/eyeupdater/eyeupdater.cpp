@@ -1,8 +1,10 @@
+#include <GEARSystem/Types/angularspeed.hh>
 #include <GEARSystem/Types/position.hh>
 #include <GEARSystem/Types/velocity.hh>
 #include <qdebug.h>
 #include <qlist.h>
 #include <qloggingcategory.h>
+#include <qmap.h>
 #include <src/entity/eyeclient/ssleyeclient.h>
 #include <src/entity/eyeupdater/eyeupdater.h>
 #include <src/worldstate/eyeteam.h>
@@ -21,7 +23,7 @@ QString EyeUpdater::name() {
   return name;
 }
 
-const WorldState &EyeUpdater::getWorldState() const { return _worldstate; }
+WorldState &EyeUpdater::getWorldState() { return _worldstate; }
 
 const Ball &EyeUpdater::getRawBallObject() const {
   return _worldstate.getRawBalls().first();
@@ -54,6 +56,9 @@ void updateTeamFromVision(const SSL_DetectionRobot &visionRobot,
   team.setRobotOrientation(robotId, Angle(true, visionRobot.orientation()));
   team.setRobotPosition(robotId, Position(true, MM2METER * visionRobot.x(),
                                           MM2METER * visionRobot.y(), 0.0f));
+  // TODO: set known velocity to false
+  team.setRobotVelocity(robotId, Velocity(true, 0.0f, 0.0f));
+  team.setRobotAngularSpeed(robotId, AngularSpeed(false, 0.0f));
   team.setRobotConfidence(robotId, visionRobot.confidence());
   team.setRobotHeight(robotId, MM2METER * visionRobot.height());
 }
@@ -64,6 +69,7 @@ void EyeUpdater::updateRawWorld() {
 
   // Clear previous raw ball data
   _worldstate.getRawBallsMutable()->clear();
+  // _worldstate.getRawRobotsTeamsMutable()->clear();
 
   for (const auto &frame : _camerasCurrFrames) {
     // Update blue team robots
@@ -96,30 +102,33 @@ void EyeUpdater::updateRawWorld() {
       newBall.setPosition(Position(true, MM2METER * visionBall.x(),
                                    MM2METER * visionBall.y(),
                                    MM2METER * visionBall.z()));
+      // TODO: set known velocity to false
+      newBall.setVelocity(Velocity(true, 0.0f, 0.0f));
       _worldstate.getRawBallsMutable()->append(newBall);
     }
   }
 }
 
 void EyeUpdater::printWorldState() {
-  const WorldState &ws = getWorldState();
+  WorldState &ws = getWorldState();
 
   qCInfo(EYEUPDATER) << "--- Raw World State ---";
 
   // Print Blue Team
-  const EyeTeam *blueTeam = ws.getRawRobotsTeam(EyeTeam::Color::BLUE);
+  EyeTeam *blueTeam = ws.getRawRobotsTeam(EyeTeam::Color::BLUE);
   if (blueTeam) {
     qCInfo(EYEUPDATER) << "Blue Team Robots:" << blueTeam->getRobots().size();
     for (const auto &robot : blueTeam->getRobots()) {
       qCInfo(EYEUPDATER) << "  Robot ID:" << robot.getRobotId() << "| Pos: ("
                          << robot.getPosition().x() << ","
                          << robot.getPosition().y() << ")"
-                         << "| Conf:" << robot.getConfidence();
+                         << "| Conf:" << robot.getConfidence()
+                         << "| Vel:" << robot.getVelocity().abs();
     }
   }
 
   // Print Yellow Team
-  const EyeTeam *yellowTeam = ws.getRawRobotsTeam(EyeTeam::Color::YELLOW);
+  EyeTeam *yellowTeam = ws.getRawRobotsTeam(EyeTeam::Color::YELLOW);
   if (yellowTeam) {
     qCInfo(EYEUPDATER) << "Yellow Team Robots:"
                        << yellowTeam->getRobots().size();
@@ -127,7 +136,8 @@ void EyeUpdater::printWorldState() {
       qCInfo(EYEUPDATER) << "  Robot ID:" << robot.getRobotId() << "| Pos: ("
                          << robot.getPosition().x() << ","
                          << robot.getPosition().y() << ")"
-                         << "| Conf:" << robot.getConfidence();
+                         << "| Conf:" << robot.getConfidence()
+                         << "| Vel:" << robot.getVelocity().abs();
     }
   }
 
@@ -137,7 +147,8 @@ void EyeUpdater::printWorldState() {
   for (const auto &ball : balls) {
     qCInfo(EYEUPDATER) << "  Ball Pos: (" << ball.getPosition().x() << ","
                        << ball.getPosition().y() << ")"
-                       << "| Conf:" << ball.getConfidence();
+                       << "| Conf:" << ball.getConfidence()
+                       << "| Vel:" << ball.getVelocity().abs();
   }
   qCInfo(EYEUPDATER) << "-----------------------";
 }
@@ -157,7 +168,13 @@ SSL_GeometryFieldSize EyeUpdater::getFieldGeometry() const {
 void EyeUpdater::loop() {
   if (_eyeClient && _eyeClient->hasDetectionUpdate()) {
     updateRawWorld();
+
+    QMap<EyeTeam::Color, EyeTeam> &teams =
+        *_worldstate.getRawRobotsTeamsMutable();
+    _noiseFilter.updateNoiseFilter(teams);
+
     // printWorldState();
+
     // Detection Release update
     if (_newDetectionUpdates.available() == 0)
       _newDetectionUpdates.release();

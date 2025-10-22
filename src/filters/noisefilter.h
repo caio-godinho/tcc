@@ -12,7 +12,7 @@ public:
   ~NoiseFilter();
 
   // void filter(QMap<EyeTeam::Color, EyeTeam> rawTeams);
-  void updateNoiseFilter(QMap<EyeTeam::Color, EyeTeam> rawTeams);
+  void updateNoiseFilter(QMap<EyeTeam::Color, EyeTeam> &rawTeams);
   // void updateRawTeams(QMap<EyeTeam::Color, EyeTeam> rawTeams);
 
 private:

@@ -3,7 +3,7 @@
 #include <qcontainerfwd.h>
 #include <qhash.h>
 
-#define FRAME_COUNTER_THRESHOLD 30
+#define FRAME_COUNTER_THRESHOLD 300000
 
 NoiseFilter::NoiseFilter() {
   const auto teamColors = {EyeTeam::Color::YELLOW, EyeTeam::Color::BLUE};
@@ -23,21 +23,18 @@ NoiseFilter::~NoiseFilter() {}
 
 // void NoiseFilter::filter(QMap<EyeTeam::Color, EyeTeam> rawTeams) {}
 
-void NoiseFilter::updateNoiseFilter(QMap<EyeTeam::Color, EyeTeam> rawTeams) {
+void NoiseFilter::updateNoiseFilter(QMap<EyeTeam::Color, EyeTeam> &rawTeams) {
   const auto teamColors = {EyeTeam::Color::YELLOW, EyeTeam::Color::BLUE};
   for (EyeTeam::Color color : teamColors) {
     QHash<int, Robot> rawRobots = rawTeams[color].getRobots();
     for (auto it : _robotInFrameCounter[color]) {
       int *robotID = &it.first;
       int *frameCounter = &it.second;
-      // If robot is in raw frame
       if (rawRobots.contains(*robotID)) {
-        (*frameCounter)++;
         if (*frameCounter < FRAME_COUNTER_THRESHOLD) {
-          // Remove robot from raw team
+          (*frameCounter)++;
           rawRobots.remove(*robotID);
         }
-        // If robot is not in raw frame
       } else {
         *frameCounter = 0;
       }

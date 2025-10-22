@@ -25,6 +25,7 @@
 #include "3rdparty/proto/messages_robocup_ssl_detection.pb.h"
 #include "src/entity/entity.h"
 #include "src/entity/eyeclient/ssleyeclient.h"
+#include "src/filters/noisefilter.h"
 #include "src/utils/fieldarea.h"
 #include "src/worldstate/worldstate.h"
 #include <qcontainerfwd.h>
@@ -38,7 +39,7 @@ public:
 
   QString name();
 
-  const WorldState &getWorldState() const;
+  WorldState &getWorldState();
 
   const Ball &getTrackedBallObject() const;
   const Ball &getRawBallObject() const;
@@ -62,6 +63,9 @@ private:
 
   void updateRawWorld();
   void printWorldState(); // For debugging
+
+  // Filters
+  NoiseFilter _noiseFilter;
 
   WorldState _worldstate;
   SSLEyeClient *_eyeClient;
