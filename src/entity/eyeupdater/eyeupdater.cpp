@@ -173,7 +173,7 @@ void EyeUpdater::loop() {
         *_worldstate.getRawRobotsTeamsMutable();
     _noiseFilter.updateNoiseFilter(teams);
 
-    // printWorldState();
+    printWorldState();
 
     // Detection Release update
     if (_newDetectionUpdates.available() == 0)
