@@ -1,0 +1,53 @@
+#include "src/filters/lossfilter.h"
+#include "src/worldstate/eyeteam.h"
+#include <iostream>
+#include <qcontainerfwd.h>
+#include <qhash.h>
+
+#define LOST_FRAME_COUNTER_THRESHOLD 100
+
+LossFilter::LossFilter() {
+  const auto teamColors = {EyeTeam::Color::YELLOW, EyeTeam::Color::BLUE};
+
+  for (EyeTeam::Color color : teamColors) {
+
+    // Reserve a fixed memory space for better perfomance
+    _robotLostFrameCounter[color].reserve(MAX_NUM_IDS);
+
+    for (int robotID = 0; robotID < MAX_NUM_IDS; robotID++) {
+      _robotLostFrameCounter[color].append({robotID, 0});
+    }
+  }
+}
+
+LossFilter::~LossFilter() {}
+
+// void LossFilter::filter(QMap<EyeTeam::Color, EyeTeam> rawTeams) {}
+
+void LossFilter::updateLossFilter(QMap<EyeTeam::Color, EyeTeam> &rawTeams,
+                                  QMap<EyeTeam::Color, EyeTeam> &trackedTeams) {
+  const auto teamColors = {EyeTeam::Color::YELLOW, EyeTeam::Color::BLUE};
+  for (EyeTeam::Color color : teamColors) {
+    QHash<int, Robot> &rawRobots = rawTeams[color].getRobots();
+    QHash<int, Robot> &trackedRobots = trackedTeams[color].getRobots();
+    for (auto &it : _robotLostFrameCounter[color]) {
+      // std::cout << "Robot ID: " << it.first << " Frame Counter: " <<
+      // it.second
+      //           << "\n";
+      int &robotID = it.first;
+      int &frameCounter = it.second;
+      if (!rawRobots.contains(robotID)) {
+        if (frameCounter > 0) {
+          (frameCounter)--;
+        } else {
+          if (trackedRobots.contains(robotID)) {
+            trackedRobots.remove(robotID);
+          }
+        }
+      } else {
+        frameCounter = LOST_FRAME_COUNTER_THRESHOLD;
+      }
+    }
+  }
+}
+// void LossFilter::updateRawTeams(QMap<EyeTeam::Color, EyeTeam> rawTeams) {}

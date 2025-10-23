@@ -1,3 +1,5 @@
+#include "src/filters/lossfilter.h"
+#include "src/filters/noisefilter.h"
 #include <GEARSystem/Types/angularspeed.hh>
 #include <GEARSystem/Types/position.hh>
 #include <GEARSystem/Types/velocity.hh>
@@ -14,7 +16,10 @@
 
 Q_LOGGING_CATEGORY(EYEUPDATER, "[EYEUPDATER]");
 
-EyeUpdater::EyeUpdater(SSLEyeClient *eyeClient) : _eyeClient(eyeClient) {}
+EyeUpdater::EyeUpdater(SSLEyeClient *eyeClient) : _eyeClient(eyeClient) {
+  _noiseFilter = NoiseFilter();
+  _lossFilter = LossFilter();
+}
 
 EyeUpdater::~EyeUpdater() {}
 
@@ -69,7 +74,12 @@ void EyeUpdater::updateRawWorld() {
 
   // Clear previous raw ball data
   _worldstate.getRawBallsMutable()->clear();
-  // _worldstate.getRawRobotsTeamsMutable()->clear();
+  _worldstate.getRawRobotsTeamMutable(EyeTeam::Color::BLUE)
+      ->getRobots()
+      .clear();
+  _worldstate.getRawRobotsTeamMutable(EyeTeam::Color::YELLOW)
+      ->getRobots()
+      .clear();
 
   for (const auto &frame : _camerasCurrFrames) {
     // Update blue team robots
@@ -109,7 +119,7 @@ void EyeUpdater::updateRawWorld() {
   }
 }
 
-void EyeUpdater::printWorldState() {
+void EyeUpdater::printRawWorldState() {
   WorldState &ws = getWorldState();
 
   qCInfo(EYEUPDATER) << "--- Raw World State ---";
@@ -153,6 +163,50 @@ void EyeUpdater::printWorldState() {
   qCInfo(EYEUPDATER) << "-----------------------";
 }
 
+void EyeUpdater::printTrackedWorldState() {
+  WorldState &ws = getWorldState();
+
+  qCInfo(EYEUPDATER) << "--- Raw World State ---";
+
+  // Print Blue Team
+  EyeTeam *blueTeam = ws.getTrackedRobotsTeam(EyeTeam::Color::BLUE);
+  if (blueTeam) {
+    qCInfo(EYEUPDATER) << "Blue Team Robots:" << blueTeam->getRobots().size();
+    for (const auto &robot : blueTeam->getRobots()) {
+      qCInfo(EYEUPDATER) << "  Robot ID:" << robot.getRobotId() << "| Pos: ("
+                         << robot.getPosition().x() << ","
+                         << robot.getPosition().y() << ")"
+                         << "| Conf:" << robot.getConfidence()
+                         << "| Vel:" << robot.getVelocity().abs();
+    }
+  }
+
+  // Print Yellow Team
+  EyeTeam *yellowTeam = ws.getTrackedRobotsTeam(EyeTeam::Color::YELLOW);
+  if (yellowTeam) {
+    qCInfo(EYEUPDATER) << "Yellow Team Robots:"
+                       << yellowTeam->getRobots().size();
+    for (const auto &robot : yellowTeam->getRobots()) {
+      qCInfo(EYEUPDATER) << "  Robot ID:" << robot.getRobotId() << "| Pos: ("
+                         << robot.getPosition().x() << ","
+                         << robot.getPosition().y() << ")"
+                         << "| Conf:" << robot.getConfidence()
+                         << "| Vel:" << robot.getVelocity().abs();
+    }
+  }
+
+  // Print Balls
+  const QList<Ball> &balls = ws.getTrackedBalls();
+  qCInfo(EYEUPDATER) << "Detected Balls:" << balls.size();
+  for (const auto &ball : balls) {
+    qCInfo(EYEUPDATER) << "  Ball Pos: (" << ball.getPosition().x() << ","
+                       << ball.getPosition().y() << ")"
+                       << "| Conf:" << ball.getConfidence()
+                       << "| Vel:" << ball.getVelocity().abs();
+  }
+  qCInfo(EYEUPDATER) << "-----------------------";
+}
+
 bool EyeUpdater::hasDetectionUpdates(int timeout) const {
   return _newDetectionUpdates.tryAcquire(1, timeout);
 }
@@ -165,15 +219,36 @@ SSL_GeometryFieldSize EyeUpdater::getFieldGeometry() const {
   return _eyeClient->getGeometryData().field();
 }
 
+void updateTrackedRobots(QMap<EyeTeam::Color, EyeTeam> &rawTeams,
+                         QMap<EyeTeam::Color, EyeTeam> &trackedTeams) {
+  const auto teamColors = {EyeTeam::Color::YELLOW, EyeTeam::Color::BLUE};
+  for (EyeTeam::Color color : teamColors) {
+    QHash<int, Robot> &rawRobots = rawTeams[color].getRobots();
+    QHash<int, Robot> &trackedRobots = trackedTeams[color].getRobots();
+    for (auto &robot : trackedRobots) {
+      int robotId = robot.getRobotId();
+      if (rawRobots.contains(robotId) && trackedRobots.contains(robotId))
+        robot = rawRobots.value(robot.getRobotId());
+    }
+  }
+}
+
 void EyeUpdater::loop() {
   if (_eyeClient && _eyeClient->hasDetectionUpdate()) {
     updateRawWorld();
 
-    QMap<EyeTeam::Color, EyeTeam> &teams =
+    QMap<EyeTeam::Color, EyeTeam> &rawTeams =
         *_worldstate.getRawRobotsTeamsMutable();
-    _noiseFilter.updateNoiseFilter(teams);
+    QMap<EyeTeam::Color, EyeTeam> &trackedTeams =
+        *_worldstate.getTrackedRobotsTeamsMutable();
 
-    printWorldState();
+    _noiseFilter.updateNoiseFilter(rawTeams, trackedTeams);
+    _lossFilter.updateLossFilter(rawTeams, trackedTeams);
+
+    // printRawWorldState();
+    printTrackedWorldState();
+
+    updateTrackedRobots(rawTeams, trackedTeams);
 
     // Detection Release update
     if (_newDetectionUpdates.available() == 0)

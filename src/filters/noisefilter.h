@@ -12,7 +12,8 @@ public:
   ~NoiseFilter();
 
   // void filter(QMap<EyeTeam::Color, EyeTeam> rawTeams);
-  void updateNoiseFilter(QMap<EyeTeam::Color, EyeTeam> &rawTeams);
+  void updateNoiseFilter(QMap<EyeTeam::Color, EyeTeam> &rawTeams,
+                         QMap<EyeTeam::Color, EyeTeam> &trackedTeams);
   // void updateRawTeams(QMap<EyeTeam::Color, EyeTeam> rawTeams);
 
 private:

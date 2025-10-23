@@ -4,7 +4,7 @@
 #include <qcontainerfwd.h>
 #include <qhash.h>
 
-#define FRAME_COUNTER_THRESHOLD 10
+#define FRAME_COUNTER_THRESHOLD 100
 
 NoiseFilter::NoiseFilter() {
   const auto teamColors = {EyeTeam::Color::YELLOW, EyeTeam::Color::BLUE};
@@ -24,19 +24,27 @@ NoiseFilter::~NoiseFilter() {}
 
 // void NoiseFilter::filter(QMap<EyeTeam::Color, EyeTeam> rawTeams) {}
 
-void NoiseFilter::updateNoiseFilter(QMap<EyeTeam::Color, EyeTeam> &rawTeams) {
+void NoiseFilter::updateNoiseFilter(
+    QMap<EyeTeam::Color, EyeTeam> &rawTeams,
+    QMap<EyeTeam::Color, EyeTeam> &trackedTeams) {
   const auto teamColors = {EyeTeam::Color::YELLOW, EyeTeam::Color::BLUE};
   for (EyeTeam::Color color : teamColors) {
     QHash<int, Robot> &rawRobots = rawTeams[color].getRobots();
+    QHash<int, Robot> &trackedRobots = trackedTeams[color].getRobots();
     for (auto &it : _robotInFrameCounter[color]) {
-      std::cout << "Robot ID: " << it.first << " Frame Counter: " << it.second
-                << "\n";
+      // std::cout << "Robot ID: " << it.first << " Frame Counter: " <<
+      // it.second
+      //           << "\n";
       int &robotID = it.first;
       int &frameCounter = it.second;
       if (rawRobots.contains(robotID)) {
         if (frameCounter < FRAME_COUNTER_THRESHOLD) {
           (frameCounter)++;
           rawRobots.remove(robotID);
+        } else {
+          if (!trackedRobots.contains(robotID)) {
+            trackedTeams[color].addRobot(rawRobots[robotID]);
+          }
         }
       } else {
         frameCounter = 0;

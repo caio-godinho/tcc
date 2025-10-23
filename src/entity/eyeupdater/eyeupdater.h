@@ -25,6 +25,7 @@
 #include "3rdparty/proto/messages_robocup_ssl_detection.pb.h"
 #include "src/entity/entity.h"
 #include "src/entity/eyeclient/ssleyeclient.h"
+#include "src/filters/lossfilter.h"
 #include "src/filters/noisefilter.h"
 #include "src/utils/fieldarea.h"
 #include "src/worldstate/worldstate.h"
@@ -62,10 +63,12 @@ private:
   void loop();           // Called on the run() method
 
   void updateRawWorld();
-  void printWorldState(); // For debugging
+  void printRawWorldState(); // For debugging
+  void printTrackedWorldState();
 
   // Filters
   NoiseFilter _noiseFilter;
+  LossFilter _lossFilter;
 
   WorldState _worldstate;
   SSLEyeClient *_eyeClient;

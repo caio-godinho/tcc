@@ -56,8 +56,8 @@ void EyeViewUpdater::loop() {
     QMap<EyeTeam::Color, EyeTeam> teams;
     EyeTeam::Color blue = EyeTeam::Color::BLUE;
     EyeTeam::Color yellow = EyeTeam::Color::YELLOW;
-    teams[blue] = *_eyeUpdater->getWorldState().getRawRobotsTeam(blue);
-    teams[yellow] = *_eyeUpdater->getWorldState().getRawRobotsTeam(yellow);
+    teams[blue] = *_eyeUpdater->getWorldState().getTrackedRobotsTeam(blue);
+    teams[yellow] = *_eyeUpdater->getWorldState().getTrackedRobotsTeam(yellow);
 
     // TODO: Get list of Balls instead of just one, in case there are more balls
     // in field

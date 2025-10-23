@@ -38,6 +38,7 @@ public:
   EyeTeam *getRawRobotsTeamMutable(EyeTeam::Color color);
   EyeTeam *getRawRobotsTeam(EyeTeam::Color color); // Const overload
 
+  QMap<EyeTeam::Color, EyeTeam> *getTrackedRobotsTeamsMutable();
   EyeTeam *getTrackedRobotsTeamMutable(EyeTeam::Color color);
   EyeTeam *getTrackedRobotsTeam(EyeTeam::Color color); // Const overload
 

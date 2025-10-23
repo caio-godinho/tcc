@@ -26,6 +26,10 @@ EyeTeam *WorldState::getRawRobotsTeamMutable(EyeTeam::Color color) {
   return &(_rawRobotsTeam.find(color).value());
 }
 
+QMap<EyeTeam::Color, EyeTeam> *WorldState::getTrackedRobotsTeamsMutable() {
+  return &_trackedRobotsTeam;
+}
+
 EyeTeam *WorldState::getTrackedRobotsTeamMutable(EyeTeam::Color color) {
   // .find() returns an iterator, .value() gets the object
   return &(_rawRobotsTeam.find(color).value());
