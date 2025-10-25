@@ -67,7 +67,11 @@ void EyeUpdater::updateTeamFromVision(const SSL_DetectionRobot &visionRobot,
 }
 
 // If vision has updates, update the raw data of world objects
-void EyeUpdater::updateRawWorld(const SSL_DetectionFrame &frame) {
+void EyeUpdater::updateRawWorld(const SSL_DetectionFrame &frame,
+                                QMap<EyeTeam::Color, EyeTeam> &rawTeams) {
+  EyeTeam::Color blue = EyeTeam::Color::BLUE;
+  EyeTeam::Color yellow = EyeTeam::Color::YELLOW;
+
   // Update blue team robots
   for (int i = 0; i < frame.robots_blue_size(); i++) {
     const SSL_DetectionRobot &visionRobot = frame.robots_blue(i);
@@ -76,8 +80,7 @@ void EyeUpdater::updateRawWorld(const SSL_DetectionFrame &frame) {
     // updateTeamFromVision(visionRobot, rawTeams[EyeTeam::Color::BLUE]);
     // updateTeamFromVision(visionRobot,
     //                      (rawTeams.find(EyeTeam::Color::BLUE).value()));
-    updateTeamFromVision(visionRobot, *_worldstate.getRawRobotsTeamMutable(
-                                          EyeTeam::Color::BLUE));
+    updateTeamFromVision(visionRobot, rawTeams[blue]);
   }
 
   // Update yellow team robots
@@ -86,8 +89,9 @@ void EyeUpdater::updateRawWorld(const SSL_DetectionFrame &frame) {
     if (!visionRobot.has_confidence())
       continue;
     // updateTeamFromVision(visionRobot, rawTeams[EyeTeam::Color::YELLOW]);
-    updateTeamFromVision(visionRobot, *_worldstate.getRawRobotsTeamMutable(
-                                          EyeTeam::Color::YELLOW));
+    // updateTeamFromVision(visionRobot, *_worldstate.getRawRobotsTeamMutable(
+    //                                       EyeTeam::Color::YELLOW));
+    updateTeamFromVision(visionRobot, rawTeams[yellow]);
   }
 
   // Update balls
@@ -236,17 +240,20 @@ void EyeUpdater::loop() {
 
     for (const auto &frame : _camerasCurrFrames) {
       // std::cout << "Frame: " << frame.camera_id() << "\n";
-      updateRawWorld(frame);
+      QMap<EyeTeam::Color, EyeTeam> rawTeams;
+      QMap<EyeTeam::Color, EyeTeam> trackedTeams;
 
-      QMap<EyeTeam::Color, EyeTeam> &rawTeams =
-          *_worldstate.getRawRobotsTeamsMutable();
-      QMap<EyeTeam::Color, EyeTeam> &trackedTeams =
-          *_worldstate.getTrackedRobotsTeamsMutable();
+      updateRawWorld(frame, rawTeams);
 
       _noiseFilter.updateNoiseFilter(rawTeams, trackedTeams);
       _lossFilter.updateLossFilter(rawTeams, trackedTeams);
 
       updateTrackedRobots(rawTeams, trackedTeams);
+
+      _worldstate.setRawRobotsTeam(blue, rawTeams[blue]);
+      _worldstate.setRawRobotsTeam(yellow, rawTeams[yellow]);
+      _worldstate.setTrackedRobotsTeam(blue, trackedTeams[blue]);
+      _worldstate.setTrackedRobotsTeam(yellow, trackedTeams[yellow]);
       // break;
     }
     // printRawWorldState();

@@ -64,7 +64,8 @@ private:
 
   void updateTeamFromVision(const SSL_DetectionRobot &visionRobot,
                             EyeTeam &team);
-  void updateRawWorld(const SSL_DetectionFrame &frame);
+  void updateRawWorld(const SSL_DetectionFrame &frame,
+                      QMap<EyeTeam::Color, EyeTeam> &rawTeams);
   void printRawWorldState(); // For debugging
   void printTrackedWorldState();
 
