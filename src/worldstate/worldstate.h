@@ -48,8 +48,8 @@ public:
   const QList<Ball> &getTrackedBalls() const;
   QList<Ball> *getTrackedBallsMutable();
 
-  void setRawRobotsTeam(EyeTeam::Color color, EyeTeam rawTeam);
-  void setTrackedRobotsTeam(EyeTeam::Color color, EyeTeam trackedTeam);
+  void setRawRobotsTeam(EyeTeam::Color color, EyeTeam &rawTeam);
+  void setTrackedRobotsTeam(EyeTeam::Color color, EyeTeam &trackedTeam);
 
 private:
   // Lists containing robots unfiltered by the noise, loss and multi-robot

@@ -4,7 +4,7 @@
 #include <qcontainerfwd.h>
 #include <qhash.h>
 
-#define FRAME_COUNTER_THRESHOLD 100
+#define FRAME_COUNTER_THRESHOLD 0
 
 NoiseFilter::NoiseFilter() {
   const auto teamColors = {EyeTeam::Color::YELLOW, EyeTeam::Color::BLUE};

@@ -62,7 +62,9 @@ private:
   void finalization();   // Called on the end of the run() method
   void loop();           // Called on the run() method
 
-  void updateRawWorld();
+  void updateTeamFromVision(const SSL_DetectionRobot &visionRobot,
+                            EyeTeam &team);
+  void updateRawWorld(const SSL_DetectionFrame &frame);
   void printRawWorldState(); // For debugging
   void printTrackedWorldState();
 
