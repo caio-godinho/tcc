@@ -1,4 +1,5 @@
 #include "src/filters/lossfilter.h"
+#include "src/filters/mergefilter.h"
 #include "src/filters/noisefilter.h"
 #include <GEARSystem/Types/angularspeed.hh>
 #include <GEARSystem/Types/position.hh>
@@ -19,6 +20,7 @@ Q_LOGGING_CATEGORY(EYEUPDATER, "[EYEUPDATER]");
 EyeUpdater::EyeUpdater(SSLEyeClient *eyeClient) : _eyeClient(eyeClient) {
   _noiseFilter = NoiseFilter();
   _lossFilter = LossFilter();
+  _mergeFilter = MergeFilter();
 }
 
 EyeUpdater::~EyeUpdater() {}
@@ -28,7 +30,10 @@ QString EyeUpdater::name() {
   return name;
 }
 
-WorldState &EyeUpdater::getWorldState() { return _worldStateFrames.first(); }
+WorldState &EyeUpdater::getWorldState() {
+  return _finalWorldState;
+  // return _worldStateFrames.first();
+}
 
 const Ball &EyeUpdater::getRawBallObject() const {
   return _worldStateFrames.first().getRawBalls().first();
@@ -247,6 +252,12 @@ void EyeUpdater::loop() {
 
       updateRawWorld(frame, rawTeams, rawBalls);
 
+      // if (rawTeams[yellow].getRobots().contains(3)) {
+      //   std::cout << "Frame camera id: " << frame.camera_id() << "
+      //   Confidence: "
+      //             << rawTeams[yellow].getRobots()[3].getConfidence() << "\t";
+      // }
+
       _noiseFilter.updateNoiseFilter(rawTeams, trackedTeams);
       _lossFilter.updateLossFilter(rawTeams, trackedTeams);
 
@@ -261,6 +272,9 @@ void EyeUpdater::loop() {
       _worldStateFrames.append(worldStateFrame);
       // break;
     }
+    // std::cout << "\n";
+
+    _finalWorldState = _mergeFilter.updateMergeFilter(_worldStateFrames);
 
     // printRawWorldState();
     // printTrackedWorldState();

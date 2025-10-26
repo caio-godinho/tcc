@@ -26,6 +26,7 @@
 #include "src/entity/entity.h"
 #include "src/entity/eyeclient/ssleyeclient.h"
 #include "src/filters/lossfilter.h"
+#include "src/filters/mergefilter.h"
 #include "src/filters/noisefilter.h"
 #include "src/utils/fieldarea.h"
 #include "src/worldstate/worldstate.h"
@@ -73,8 +74,10 @@ private:
   // Filters
   NoiseFilter _noiseFilter;
   LossFilter _lossFilter;
+  MergeFilter _mergeFilter;
 
   QVector<WorldState> _worldStateFrames;
+  WorldState _finalWorldState;
   SSLEyeClient *_eyeClient;
   QList<SSL_DetectionFrame> _camerasCurrFrames;
   mutable QSemaphore _newDetectionUpdates;
