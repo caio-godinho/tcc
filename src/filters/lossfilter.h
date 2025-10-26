@@ -12,14 +12,16 @@ public:
   ~LossFilter();
 
   // void filter(QMap<EyeTeam::Color, EyeTeam> rawTeams);
-  void updateLossFilter(QMap<EyeTeam::Color, EyeTeam> &rawTeams,
+  void updateLossFilter(int sensorId, QMap<EyeTeam::Color, EyeTeam> &rawTeams,
                         QMap<EyeTeam::Color, EyeTeam> &trackedTeams);
   // void updateRawTeams(QMap<EyeTeam::Color, EyeTeam> rawTeams);
+  void initializeLostFrameCounter(int sensorId);
 
 private:
   QMap<EyeTeam::Color, EyeTeam> _lossFilterTeams;
   // Vectors for each team storing the pair <robotID, counter>
-  QMap<EyeTeam::Color, QVector<QPair<int, int>>> _robotLostFrameCounter;
+  QHash<int, QMap<EyeTeam::Color, QVector<QPair<int, int>>>>
+      _robotLostFrameCounter;
 };
 
 #endif

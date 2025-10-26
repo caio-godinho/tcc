@@ -130,9 +130,9 @@ void EyeUpdater::updateRawWorld(const SSL_DetectionFrame &frame,
   }
 }
 
-void EyeUpdater::printRawWorldState(QMap<EyeTeam::Color, EyeTeam> teams,
-                                    QVector<Ball> balls) {
-  qCInfo(EYEUPDATER) << "--- Raw World State ---";
+void EyeUpdater::printWorldState(QMap<EyeTeam::Color, EyeTeam> teams,
+                                 QVector<Ball> balls) {
+  // qCInfo(EYEUPDATER) << "--- Raw World State ---";
   // Print Blue Team
   EyeTeam *blueTeam = &teams[EyeTeam::Color::BLUE];
   if (blueTeam) {
@@ -280,10 +280,13 @@ void EyeUpdater::loop() {
       //   : "
       //             << rawTeams[yellow].getRobots()[3].getConfidence() << "\t";
       // }
-      std::cout << "Frame camera id: " << frame.camera_id() << "\n";
+      // std::cout << "Frame camera id: " << frame.camera_id() << "\n";
 
-      _noiseFilter.updateNoiseFilter(rawTeams, trackedTeams);
-      _lossFilter.updateLossFilter(rawTeams, trackedTeams);
+      _noiseFilter.updateNoiseFilter(frame.camera_id(), rawTeams, trackedTeams);
+      _lossFilter.updateLossFilter(frame.camera_id(), rawTeams, trackedTeams);
+
+      qCInfo(EYEUPDATER) << "--- Tracked World State ---";
+      printWorldState(trackedTeams, rawBalls);
 
       updateTrackedRobots(rawTeams, trackedTeams);
 

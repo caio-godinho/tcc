@@ -4,29 +4,34 @@
 #include <qcontainerfwd.h>
 #include <qhash.h>
 
-#define FRAME_COUNTER_THRESHOLD 0
+#define FRAME_COUNTER_THRESHOLD 50
 
-NoiseFilter::NoiseFilter() {
-  const auto teamColors = {EyeTeam::Color::YELLOW, EyeTeam::Color::BLUE};
-
-  for (EyeTeam::Color color : teamColors) {
-
-    // Reserve a fixed memory space for better perfomance
-    _robotInFrameCounter[color].reserve(MAX_NUM_IDS);
-
-    for (int robotID = 0; robotID < MAX_NUM_IDS; robotID++) {
-      _robotInFrameCounter[color].insert(robotID, 0);
-    }
-  }
-}
+NoiseFilter::NoiseFilter() {}
 
 NoiseFilter::~NoiseFilter() {}
 
 // void NoiseFilter::filter(QMap<EyeTeam::Color, EyeTeam> rawTeams) {}
 
+void NoiseFilter::initializeInFrameCounter(int sensorId) {
+  const auto teamColors = {EyeTeam::Color::YELLOW, EyeTeam::Color::BLUE};
+
+  for (EyeTeam::Color color : teamColors) {
+
+    // Reserve a fixed memory space for better perfomance
+    _robotInFrameCounter[sensorId][color].reserve(MAX_NUM_IDS);
+
+    for (int robotID = 0; robotID < MAX_NUM_IDS; robotID++) {
+      _robotInFrameCounter[sensorId][color].insert(robotID, 0);
+    }
+  }
+}
+
 void NoiseFilter::updateNoiseFilter(
-    QMap<EyeTeam::Color, EyeTeam> &rawTeams,
+    int sensorId, QMap<EyeTeam::Color, EyeTeam> &rawTeams,
     QMap<EyeTeam::Color, EyeTeam> &trackedTeams) {
+  if (!_robotInFrameCounter.contains(sensorId)) {
+    initializeInFrameCounter(sensorId);
+  }
   const auto teamColors = {EyeTeam::Color::YELLOW, EyeTeam::Color::BLUE};
   for (EyeTeam::Color color : teamColors) {
     QHash<int, Robot> &rawRobots = rawTeams[color].getRobots();
@@ -35,7 +40,7 @@ void NoiseFilter::updateNoiseFilter(
       // std::cout << "Robot ID: " << it.first << " Frame Counter: " <<
       // it.second
       //           << "\n";
-      int &frameCounter = _robotInFrameCounter[color][robotID];
+      int &frameCounter = _robotInFrameCounter[sensorId][color][robotID];
       if (rawRobots.contains(robotID)) {
         if (frameCounter < FRAME_COUNTER_THRESHOLD) {
           (frameCounter)++;

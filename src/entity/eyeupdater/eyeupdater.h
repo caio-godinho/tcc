@@ -69,8 +69,8 @@ private:
   void updateRawWorld(const SSL_DetectionFrame &frame,
                       QMap<EyeTeam::Color, EyeTeam> &rawTeams,
                       QList<Ball> &rawBalls);
-  void printRawWorldState(QMap<EyeTeam::Color, EyeTeam> teams,
-                          QVector<Ball> balls); // For debugging
+  void printWorldState(QMap<EyeTeam::Color, EyeTeam> teams,
+                       QVector<Ball> balls); // For debugging
   void printTrackedWorldState();
 
   // Filters
