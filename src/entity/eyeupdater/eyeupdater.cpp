@@ -28,22 +28,22 @@ QString EyeUpdater::name() {
   return name;
 }
 
-WorldState &EyeUpdater::getWorldState() { return _worldstate; }
+WorldState &EyeUpdater::getWorldState() { return _worldStateFrames.first(); }
 
 const Ball &EyeUpdater::getRawBallObject() const {
-  return _worldstate.getRawBalls().first();
+  return _worldStateFrames.first().getRawBalls().first();
 }
 
 const Ball &EyeUpdater::getTrackedBallObject() const {
-  return _worldstate.getTrackedBalls().first();
+  return _worldStateFrames.first().getTrackedBalls().first();
 }
 
 bool EyeUpdater::isRawBallListEmpty() const {
-  return _worldstate.getRawBalls().isEmpty();
+  return _worldStateFrames.first().getRawBalls().isEmpty();
 }
 
 bool EyeUpdater::isTrackedBallListEmpty() const {
-  return _worldstate.getTrackedBalls().isEmpty();
+  return _worldStateFrames.first().getTrackedBalls().isEmpty();
 }
 
 // Helper function to update a team from a vision robot detection
@@ -68,7 +68,8 @@ void EyeUpdater::updateTeamFromVision(const SSL_DetectionRobot &visionRobot,
 
 // If vision has updates, update the raw data of world objects
 void EyeUpdater::updateRawWorld(const SSL_DetectionFrame &frame,
-                                QMap<EyeTeam::Color, EyeTeam> &rawTeams) {
+                                QMap<EyeTeam::Color, EyeTeam> &rawTeams,
+                                QList<Ball> &rawBalls) {
   EyeTeam::Color blue = EyeTeam::Color::BLUE;
   EyeTeam::Color yellow = EyeTeam::Color::YELLOW;
 
@@ -89,7 +90,8 @@ void EyeUpdater::updateRawWorld(const SSL_DetectionFrame &frame,
     if (!visionRobot.has_confidence())
       continue;
     // updateTeamFromVision(visionRobot, rawTeams[EyeTeam::Color::YELLOW]);
-    // updateTeamFromVision(visionRobot, *_worldstate.getRawRobotsTeamMutable(
+    // updateTeamFromVision(visionRobot,
+    // *_worldStateFrames.getRawRobotsTeamMutable(
     //                                       EyeTeam::Color::YELLOW));
     updateTeamFromVision(visionRobot, rawTeams[yellow]);
   }
@@ -108,7 +110,8 @@ void EyeUpdater::updateRawWorld(const SSL_DetectionFrame &frame,
                                  MM2METER * visionBall.z()));
     // TODO: set known velocity to false
     newBall.setVelocity(Velocity(true, 0.0f, 0.0f));
-    _worldstate.getRawBallsMutable()->append(newBall);
+    // _worldStateFrames.getRawBallsMutable()->append(newBall);
+    rawBalls.append(newBall);
   }
 }
 
@@ -233,29 +236,32 @@ void EyeUpdater::loop() {
   if (_eyeClient && _eyeClient->hasDetectionUpdate()) {
     _camerasCurrFrames = _eyeClient->getDetectionData();
 
-    // Clear previous raw ball data
-    _worldstate.getRawBallsMutable()->clear();
-    _worldstate.getRawRobotsTeamMutable(blue)->getRobots().clear();
-    _worldstate.getRawRobotsTeamMutable(yellow)->getRobots().clear();
+    _worldStateFrames.clear();
 
     for (const auto &frame : _camerasCurrFrames) {
+      WorldState worldStateFrame = WorldState();
       // std::cout << "Frame: " << frame.camera_id() << "\n";
       QMap<EyeTeam::Color, EyeTeam> rawTeams;
       QMap<EyeTeam::Color, EyeTeam> trackedTeams;
+      QList<Ball> rawBalls;
 
-      updateRawWorld(frame, rawTeams);
+      updateRawWorld(frame, rawTeams, rawBalls);
 
       _noiseFilter.updateNoiseFilter(rawTeams, trackedTeams);
       _lossFilter.updateLossFilter(rawTeams, trackedTeams);
 
       updateTrackedRobots(rawTeams, trackedTeams);
 
-      _worldstate.setRawRobotsTeam(blue, rawTeams[blue]);
-      _worldstate.setRawRobotsTeam(yellow, rawTeams[yellow]);
-      _worldstate.setTrackedRobotsTeam(blue, trackedTeams[blue]);
-      _worldstate.setTrackedRobotsTeam(yellow, trackedTeams[yellow]);
+      worldStateFrame.setRawRobotsTeam(blue, rawTeams[blue]);
+      worldStateFrame.setRawRobotsTeam(yellow, rawTeams[yellow]);
+      worldStateFrame.setTrackedRobotsTeam(blue, trackedTeams[blue]);
+      worldStateFrame.setTrackedRobotsTeam(yellow, trackedTeams[yellow]);
+      worldStateFrame.setRawBalls(rawBalls);
+
+      _worldStateFrames.append(worldStateFrame);
       // break;
     }
+
     // printRawWorldState();
     // printTrackedWorldState();
     // Detection Release update

@@ -65,7 +65,8 @@ private:
   void updateTeamFromVision(const SSL_DetectionRobot &visionRobot,
                             EyeTeam &team);
   void updateRawWorld(const SSL_DetectionFrame &frame,
-                      QMap<EyeTeam::Color, EyeTeam> &rawTeams);
+                      QMap<EyeTeam::Color, EyeTeam> &rawTeams,
+                      QList<Ball> &rawBalls);
   void printRawWorldState(); // For debugging
   void printTrackedWorldState();
 
@@ -73,7 +74,7 @@ private:
   NoiseFilter _noiseFilter;
   LossFilter _lossFilter;
 
-  WorldState _worldstate;
+  QVector<WorldState> _worldStateFrames;
   SSLEyeClient *_eyeClient;
   QList<SSL_DetectionFrame> _camerasCurrFrames;
   mutable QSemaphore _newDetectionUpdates;
