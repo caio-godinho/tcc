@@ -12,14 +12,16 @@ public:
   ~NoiseFilter();
 
   // void filter(QMap<EyeTeam::Color, EyeTeam> rawTeams);
-  void updateNoiseFilter(QMap<EyeTeam::Color, EyeTeam> &rawTeams,
+  void updateNoiseFilter(int sensorId, QMap<EyeTeam::Color, EyeTeam> &rawTeams,
                          QMap<EyeTeam::Color, EyeTeam> &trackedTeams);
   // void updateRawTeams(QMap<EyeTeam::Color, EyeTeam> rawTeams);
+  void initializeInFrameCounter(int sensorId);
 
 private:
   QMap<EyeTeam::Color, EyeTeam> _noiseFilterTeams;
-  // Vectors for each team storing the pair <robotID, counter>
-  QMap<EyeTeam::Color, QVector<QPair<int, int>>> _robotInFrameCounter;
+  // For each source of frames (sensor), there are vectors for each team storing
+  // the pair <robotID, counter>
+  QHash<int, QMap<EyeTeam::Color, QHash<int, int>>> _robotInFrameCounter;
 };
 
 #endif

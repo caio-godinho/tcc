@@ -1,4 +1,5 @@
 #include "src/filters/lossfilter.h"
+#include "src/filters/mergefilter.h"
 #include "src/filters/noisefilter.h"
 #include <GEARSystem/Types/angularspeed.hh>
 #include <GEARSystem/Types/position.hh>
@@ -7,6 +8,7 @@
 #include <qlist.h>
 #include <qloggingcategory.h>
 #include <qmap.h>
+#include <qvector.h>
 #include <src/entity/eyeclient/ssleyeclient.h>
 #include <src/entity/eyeupdater/eyeupdater.h>
 #include <src/worldstate/eyeteam.h>
@@ -19,6 +21,7 @@ Q_LOGGING_CATEGORY(EYEUPDATER, "[EYEUPDATER]");
 EyeUpdater::EyeUpdater(SSLEyeClient *eyeClient) : _eyeClient(eyeClient) {
   _noiseFilter = NoiseFilter();
   _lossFilter = LossFilter();
+  _mergeFilter = MergeFilter();
 }
 
 EyeUpdater::~EyeUpdater() {}
@@ -28,104 +31,110 @@ QString EyeUpdater::name() {
   return name;
 }
 
-WorldState &EyeUpdater::getWorldState() { return _worldstate; }
+WorldState &EyeUpdater::getWorldState() {
+  return _finalWorldState;
+  // return _worldStateFrames.first();
+}
 
 const Ball &EyeUpdater::getRawBallObject() const {
-  return _worldstate.getRawBalls().first();
+  // return _worldStateFrames.first().getRawBalls().first();
+  // return _worldStateFrames.begin()->getRawBalls().first();
+  Ball *newBall = new Ball(0.0f, Position(false, 0.0, 0.0, 0.0),
+                           Velocity(false, 0.0, 0.0), 0.0);
+  return *newBall;
 }
 
 const Ball &EyeUpdater::getTrackedBallObject() const {
-  return _worldstate.getTrackedBalls().first();
+  // return _worldStateFrames.first().getTrackedBalls().first();
+  Ball *newBall = new Ball(0.0f, Position(false, 0.0, 0.0, 0.0),
+                           Velocity(false, 0.0, 0.0), 0.0);
+  return *newBall;
 }
 
 bool EyeUpdater::isRawBallListEmpty() const {
-  return _worldstate.getRawBalls().isEmpty();
+  // return _worldStateFrames.first().getRawBalls().isEmpty();
+  return true;
 }
 
 bool EyeUpdater::isTrackedBallListEmpty() const {
-  return _worldstate.getTrackedBalls().isEmpty();
+  // return _worldStateFrames.first().getTrackedBalls().isEmpty();
+  return true;
 }
 
 // Helper function to update a team from a vision robot detection
-void updateTeamFromVision(const SSL_DetectionRobot &visionRobot,
-                          EyeTeam &team) {
-  quint8 robotId = visionRobot.robot_id();
-
-  // Check if robot exists, if not, create it
-  if (team.getRobot(robotId) == nullptr) {
-    Robot newRobot;
-    newRobot.setRobotId(robotId);
-    team.addRobot(newRobot);
-  }
-
-  team.setRobotOrientation(robotId, Angle(true, visionRobot.orientation()));
-  team.setRobotPosition(robotId, Position(true, MM2METER * visionRobot.x(),
-                                          MM2METER * visionRobot.y(), 0.0f));
+void EyeUpdater::updateTeamFromVision(const SSL_DetectionRobot &visionRobot,
+                                      EyeTeam &team) {
+  int robotId = visionRobot.robot_id();
+  Robot newRobot;
+  newRobot.setRobotId(robotId);
+  newRobot.setOrientation(Angle(true, visionRobot.orientation()));
+  newRobot.setPosition(Position(true, MM2METER * visionRobot.x(),
+                                MM2METER * visionRobot.y(), 0.0f));
   // TODO: set known velocity to false
-  team.setRobotVelocity(robotId, Velocity(true, 0.0f, 0.0f));
-  team.setRobotAngularSpeed(robotId, AngularSpeed(false, 0.0f));
-  team.setRobotConfidence(robotId, visionRobot.confidence());
-  team.setRobotHeight(robotId, MM2METER * visionRobot.height());
+  newRobot.setVelocity(Velocity(true, 0.0f, 0.0f));
+  newRobot.setAngularSpeed(AngularSpeed(false, 0.0f));
+  newRobot.setConfidence(visionRobot.confidence());
+  newRobot.setHeight(MM2METER * visionRobot.height());
+
+  // The [] operator creates a new element if it doesnt exists
+  team.getRobots()[robotId] = newRobot;
+  // team.getRobots().insert(robotId, newRobot);
 }
 
 // If vision has updates, update the raw data of world objects
-void EyeUpdater::updateRawWorld() {
-  _camerasCurrFrames = _eyeClient->getDetectionData();
+void EyeUpdater::updateRawWorld(const SSL_DetectionFrame &frame,
+                                QMap<EyeTeam::Color, EyeTeam> &rawTeams,
+                                QList<Ball> &rawBalls) {
+  EyeTeam::Color blue = EyeTeam::Color::BLUE;
+  EyeTeam::Color yellow = EyeTeam::Color::YELLOW;
 
-  // Clear previous raw ball data
-  _worldstate.getRawBallsMutable()->clear();
-  _worldstate.getRawRobotsTeamMutable(EyeTeam::Color::BLUE)
-      ->getRobots()
-      .clear();
-  _worldstate.getRawRobotsTeamMutable(EyeTeam::Color::YELLOW)
-      ->getRobots()
-      .clear();
+  // Update blue team robots
+  for (int i = 0; i < frame.robots_blue_size(); i++) {
+    const SSL_DetectionRobot &visionRobot = frame.robots_blue(i);
+    if (!visionRobot.has_confidence())
+      continue;
+    // updateTeamFromVision(visionRobot, rawTeams[EyeTeam::Color::BLUE]);
+    // updateTeamFromVision(visionRobot,
+    //                      (rawTeams.find(EyeTeam::Color::BLUE).value()));
+    updateTeamFromVision(visionRobot, rawTeams[blue]);
+  }
 
-  for (const auto &frame : _camerasCurrFrames) {
-    // Update blue team robots
-    for (int i = 0; i < frame.robots_blue_size(); i++) {
-      const SSL_DetectionRobot &visionRobot = frame.robots_blue(i);
-      if (!visionRobot.has_confidence())
-        continue;
-      updateTeamFromVision(visionRobot, *_worldstate.getRawRobotsTeamMutable(
-                                            EyeTeam::Color::BLUE));
-    }
+  // Update yellow team robots
+  for (int i = 0; i < frame.robots_yellow_size(); i++) {
+    const SSL_DetectionRobot &visionRobot = frame.robots_yellow(i);
+    if (!visionRobot.has_confidence())
+      continue;
+    // updateTeamFromVision(visionRobot, rawTeams[EyeTeam::Color::YELLOW]);
+    // updateTeamFromVision(visionRobot,
+    // *_worldStateFrames.getRawRobotsTeamMutable(
+    //                                       EyeTeam::Color::YELLOW));
+    updateTeamFromVision(visionRobot, rawTeams[yellow]);
+  }
 
-    // Update yellow team robots
-    for (int i = 0; i < frame.robots_yellow_size(); i++) {
-      const SSL_DetectionRobot &visionRobot = frame.robots_yellow(i);
-      if (!visionRobot.has_confidence())
-        continue;
-      updateTeamFromVision(visionRobot, *_worldstate.getRawRobotsTeamMutable(
-                                            EyeTeam::Color::YELLOW));
-    }
+  // Update balls
+  for (int i = 0; i < frame.balls_size(); i++) {
+    const SSL_DetectionBall &visionBall = frame.balls(i);
+    if (!visionBall.has_confidence())
+      continue;
 
-    // Update balls
-    for (int i = 0; i < frame.balls_size(); i++) {
-      const SSL_DetectionBall &visionBall = frame.balls(i);
-      if (!visionBall.has_confidence())
-        continue;
-
-      Ball newBall;
-      newBall.setConfidence(visionBall.confidence());
-      newBall.setArea(visionBall.area());
-      newBall.setPosition(Position(true, MM2METER * visionBall.x(),
-                                   MM2METER * visionBall.y(),
-                                   MM2METER * visionBall.z()));
-      // TODO: set known velocity to false
-      newBall.setVelocity(Velocity(true, 0.0f, 0.0f));
-      _worldstate.getRawBallsMutable()->append(newBall);
-    }
+    Ball newBall;
+    newBall.setConfidence(visionBall.confidence());
+    newBall.setArea(visionBall.area());
+    newBall.setPosition(Position(true, MM2METER * visionBall.x(),
+                                 MM2METER * visionBall.y(),
+                                 MM2METER * visionBall.z()));
+    // TODO: set known velocity to false
+    newBall.setVelocity(Velocity(true, 0.0f, 0.0f));
+    // _worldStateFrames.getRawBallsMutable()->append(newBall);
+    rawBalls.append(newBall);
   }
 }
 
-void EyeUpdater::printRawWorldState() {
-  WorldState &ws = getWorldState();
-
-  qCInfo(EYEUPDATER) << "--- Raw World State ---";
-
+void EyeUpdater::printWorldState(QMap<EyeTeam::Color, EyeTeam> teams,
+                                 QVector<Ball> balls) {
+  // qCInfo(EYEUPDATER) << "--- Raw World State ---";
   // Print Blue Team
-  EyeTeam *blueTeam = ws.getRawRobotsTeam(EyeTeam::Color::BLUE);
+  EyeTeam *blueTeam = &teams[EyeTeam::Color::BLUE];
   if (blueTeam) {
     qCInfo(EYEUPDATER) << "Blue Team Robots:" << blueTeam->getRobots().size();
     for (const auto &robot : blueTeam->getRobots()) {
@@ -138,7 +147,7 @@ void EyeUpdater::printRawWorldState() {
   }
 
   // Print Yellow Team
-  EyeTeam *yellowTeam = ws.getRawRobotsTeam(EyeTeam::Color::YELLOW);
+  EyeTeam *yellowTeam = &teams[EyeTeam::Color::YELLOW];
   if (yellowTeam) {
     qCInfo(EYEUPDATER) << "Yellow Team Robots:"
                        << yellowTeam->getRobots().size();
@@ -152,7 +161,6 @@ void EyeUpdater::printRawWorldState() {
   }
 
   // Print Balls
-  const QList<Ball> &balls = ws.getRawBalls();
   qCInfo(EYEUPDATER) << "Detected Balls:" << balls.size();
   for (const auto &ball : balls) {
     qCInfo(EYEUPDATER) << "  Ball Pos: (" << ball.getPosition().x() << ","
@@ -166,7 +174,7 @@ void EyeUpdater::printRawWorldState() {
 void EyeUpdater::printTrackedWorldState() {
   WorldState &ws = getWorldState();
 
-  qCInfo(EYEUPDATER) << "--- Raw World State ---";
+  qCInfo(EYEUPDATER) << "--- Tracked World State ---";
 
   // Print Blue Team
   EyeTeam *blueTeam = ws.getTrackedRobotsTeam(EyeTeam::Color::BLUE);
@@ -234,22 +242,73 @@ void updateTrackedRobots(QMap<EyeTeam::Color, EyeTeam> &rawTeams,
 }
 
 void EyeUpdater::loop() {
+  EyeTeam::Color blue = EyeTeam::Color::BLUE;
+  EyeTeam::Color yellow = EyeTeam::Color::YELLOW;
+
   if (_eyeClient && _eyeClient->hasDetectionUpdate()) {
-    updateRawWorld();
+    _camerasCurrFrames = _eyeClient->getDetectionData();
 
-    QMap<EyeTeam::Color, EyeTeam> &rawTeams =
-        *_worldstate.getRawRobotsTeamsMutable();
-    QMap<EyeTeam::Color, EyeTeam> &trackedTeams =
-        *_worldstate.getTrackedRobotsTeamsMutable();
+    _previousWorldStateFrames = _worldStateFrames;
+    _worldStateFrames.clear();
 
-    _noiseFilter.updateNoiseFilter(rawTeams, trackedTeams);
-    _lossFilter.updateLossFilter(rawTeams, trackedTeams);
+    for (const auto &frame : _camerasCurrFrames) {
+      WorldState worldStateFrame = WorldState();
+      // std::cout << "Frame: " << frame.camera_id() << "\n";
+      QMap<EyeTeam::Color, EyeTeam> rawTeams;
+      // rawTeams[blue] = *_finalWorldState.getRawRobotsTeam(blue);
+      // rawTeams[yellow] = *_finalWorldState.getRawRobotsTeam(yellow);
+      QMap<EyeTeam::Color, EyeTeam> trackedTeams;
+      // trackedTeams[blue] = *_finalWorldState.getTrackedRobotsTeam(blue);
+      // trackedTeams[yellow] = *_finalWorldState.getTrackedRobotsTeam(yellow);
+      if (_previousWorldStateFrames.contains(frame.camera_id())) {
+        trackedTeams[blue] =
+            *_previousWorldStateFrames[frame.camera_id()].getTrackedRobotsTeam(
+                blue);
+        trackedTeams[yellow] =
+            *_previousWorldStateFrames[frame.camera_id()].getTrackedRobotsTeam(
+                yellow);
+      } else {
+        trackedTeams[blue] = EyeTeam();
+        trackedTeams[yellow] = EyeTeam();
+      }
+      QList<Ball> rawBalls;
+
+      updateRawWorld(frame, rawTeams, rawBalls);
+
+      // if (rawTeams[yellow].getRobots().contains(3)) {
+      //   std::cout << "Frame camera id: " << frame.camera_id() << "Confidence
+      //   : "
+      //             << rawTeams[yellow].getRobots()[3].getConfidence() << "\t";
+      // }
+      // std::cout << "Frame camera id: " << frame.camera_id() << "\n";
+
+      _noiseFilter.updateNoiseFilter(frame.camera_id(), rawTeams, trackedTeams);
+      _lossFilter.updateLossFilter(frame.camera_id(), rawTeams, trackedTeams);
+
+      qCInfo(EYEUPDATER) << "--- Tracked World State ---";
+      printWorldState(trackedTeams, rawBalls);
+
+      updateTrackedRobots(rawTeams, trackedTeams);
+
+      worldStateFrame.setRawRobotsTeam(blue, rawTeams[blue]);
+      worldStateFrame.setRawRobotsTeam(yellow, rawTeams[yellow]);
+      worldStateFrame.setTrackedRobotsTeam(blue, trackedTeams[blue]);
+      worldStateFrame.setTrackedRobotsTeam(yellow, trackedTeams[yellow]);
+      worldStateFrame.setRawBalls(rawBalls);
+
+      // printRawWorldState(rawTeams, rawBalls);
+
+      // _worldStateFrames.append(worldStateFrame);
+      // _worldStateFrames.insert(frame.camera_id(), worldStateFrame);
+      _worldStateFrames[frame.camera_id()] = worldStateFrame;
+      // break;
+    }
+    // std::cout << "\n";
+
+    _finalWorldState = _mergeFilter.updateMergeFilter(_worldStateFrames);
 
     // printRawWorldState();
-    printTrackedWorldState();
-
-    updateTrackedRobots(rawTeams, trackedTeams);
-
+    // printTrackedWorldState();
     // Detection Release update
     if (_newDetectionUpdates.available() == 0)
       _newDetectionUpdates.release();

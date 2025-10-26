@@ -26,9 +26,11 @@
 #include "src/entity/entity.h"
 #include "src/entity/eyeclient/ssleyeclient.h"
 #include "src/filters/lossfilter.h"
+#include "src/filters/mergefilter.h"
 #include "src/filters/noisefilter.h"
 #include "src/utils/fieldarea.h"
 #include "src/worldstate/worldstate.h"
+#include <QHash>
 #include <qcontainerfwd.h>
 #include <qlist.h>
 #include <qsemaphore.h>
@@ -62,15 +64,23 @@ private:
   void finalization();   // Called on the end of the run() method
   void loop();           // Called on the run() method
 
-  void updateRawWorld();
-  void printRawWorldState(); // For debugging
+  void updateTeamFromVision(const SSL_DetectionRobot &visionRobot,
+                            EyeTeam &team);
+  void updateRawWorld(const SSL_DetectionFrame &frame,
+                      QMap<EyeTeam::Color, EyeTeam> &rawTeams,
+                      QList<Ball> &rawBalls);
+  void printWorldState(QMap<EyeTeam::Color, EyeTeam> teams,
+                       QVector<Ball> balls); // For debugging
   void printTrackedWorldState();
 
   // Filters
   NoiseFilter _noiseFilter;
   LossFilter _lossFilter;
+  MergeFilter _mergeFilter;
 
-  WorldState _worldstate;
+  QHash<int, WorldState> _worldStateFrames;
+  QHash<int, WorldState> _previousWorldStateFrames;
+  WorldState _finalWorldState;
   SSLEyeClient *_eyeClient;
   QList<SSL_DetectionFrame> _camerasCurrFrames;
   mutable QSemaphore _newDetectionUpdates;

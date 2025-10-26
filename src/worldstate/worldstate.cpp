@@ -59,4 +59,18 @@ EyeTeam *WorldState::getTrackedRobotsTeam(EyeTeam::Color color) {
 }
 
 const QList<Ball> &WorldState::getRawBalls() const { return _rawBalls; }
+
 const QList<Ball> &WorldState::getTrackedBalls() const { return _trackedBalls; }
+
+void WorldState::setRawRobotsTeam(EyeTeam::Color color, EyeTeam &rawTeam) {
+  _rawRobotsTeam[color] = rawTeam;
+}
+
+void WorldState::setTrackedRobotsTeam(EyeTeam::Color color,
+                                      EyeTeam &trackedTeam) {
+  _trackedRobotsTeam[color] = trackedTeam;
+}
+
+void WorldState::setRawBalls(QList<Ball> balls) { _rawBalls = balls; }
+
+void WorldState::setTrackedBalls(QList<Ball> balls) { _trackedBalls = balls; }
