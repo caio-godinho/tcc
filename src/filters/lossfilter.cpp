@@ -43,6 +43,7 @@ void LossFilter::updateLossFilter(int sensorId,
       if (!rawRobots.contains(robotID)) {
         if (frameCounter > 0) {
           (frameCounter)--;
+          trackedRobots[robotID].setConfidence(0.0f);
         } else {
           if (trackedRobots.contains(robotID)) {
             trackedRobots.remove(robotID);

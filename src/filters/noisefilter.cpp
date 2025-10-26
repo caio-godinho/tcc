@@ -4,7 +4,7 @@
 #include <qcontainerfwd.h>
 #include <qhash.h>
 
-#define FRAME_COUNTER_THRESHOLD 50
+#define FRAME_COUNTER_THRESHOLD 3
 
 NoiseFilter::NoiseFilter() {}
 
