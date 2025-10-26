@@ -4,7 +4,7 @@
 #include <qcontainerfwd.h>
 #include <qhash.h>
 
-#define LOST_FRAME_COUNTER_THRESHOLD 100
+#define LOST_FRAME_COUNTER_THRESHOLD 400
 
 LossFilter::LossFilter() {
   const auto teamColors = {EyeTeam::Color::YELLOW, EyeTeam::Color::BLUE};
@@ -34,7 +34,7 @@ void LossFilter::updateLossFilter(QMap<EyeTeam::Color, EyeTeam> &rawTeams,
       // std::cout << "Robot ID: " << it.first << " Frame Counter: " <<
       // it.second
       //           << "\n";
-      int &robotID = it.first;
+      int robotID = it.first;
       int &frameCounter = it.second;
       if (!rawRobots.contains(robotID)) {
         if (frameCounter > 0) {

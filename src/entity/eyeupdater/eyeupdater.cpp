@@ -248,6 +248,8 @@ void EyeUpdater::loop() {
       // std::cout << "Frame: " << frame.camera_id() << "\n";
       QMap<EyeTeam::Color, EyeTeam> rawTeams;
       QMap<EyeTeam::Color, EyeTeam> trackedTeams;
+      trackedTeams[blue] = *_finalWorldState.getTrackedRobotsTeam(blue);
+      trackedTeams[yellow] = *_finalWorldState.getTrackedRobotsTeam(yellow);
       QList<Ball> rawBalls;
 
       updateRawWorld(frame, rawTeams, rawBalls);

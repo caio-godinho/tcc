@@ -30,7 +30,6 @@ MergeFilter::updateMergeFilter(QVector<WorldState> worldStateFrames) {
         }
         if (robot.getConfidence() > confidencesHash[robot.getRobotId()]) {
           confidencesHash[robot.getRobotId()] = robot.getConfidence();
-          std::cout << "IN\n";
           auxRobotTeams[color][robot.getRobotId()] = robot;
         }
       }
