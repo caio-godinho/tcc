@@ -19,7 +19,7 @@ public:
 private:
   QMap<EyeTeam::Color, EyeTeam> _noiseFilterTeams;
   // Vectors for each team storing the pair <robotID, counter>
-  QMap<EyeTeam::Color, QVector<QPair<int, int>>> _robotInFrameCounter;
+  QMap<EyeTeam::Color, QHash<int, int>> _robotInFrameCounter;
 };
 
 #endif

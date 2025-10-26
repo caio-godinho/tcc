@@ -30,6 +30,7 @@
 #include "src/filters/noisefilter.h"
 #include "src/utils/fieldarea.h"
 #include "src/worldstate/worldstate.h"
+#include <QHash>
 #include <qcontainerfwd.h>
 #include <qlist.h>
 #include <qsemaphore.h>
@@ -68,7 +69,8 @@ private:
   void updateRawWorld(const SSL_DetectionFrame &frame,
                       QMap<EyeTeam::Color, EyeTeam> &rawTeams,
                       QList<Ball> &rawBalls);
-  void printRawWorldState(); // For debugging
+  void printRawWorldState(QMap<EyeTeam::Color, EyeTeam> teams,
+                          QVector<Ball> balls); // For debugging
   void printTrackedWorldState();
 
   // Filters
@@ -76,7 +78,8 @@ private:
   LossFilter _lossFilter;
   MergeFilter _mergeFilter;
 
-  QVector<WorldState> _worldStateFrames;
+  QHash<int, WorldState> _worldStateFrames;
+  QHash<int, WorldState> _previousWorldStateFrames;
   WorldState _finalWorldState;
   SSLEyeClient *_eyeClient;
   QList<SSL_DetectionFrame> _camerasCurrFrames;

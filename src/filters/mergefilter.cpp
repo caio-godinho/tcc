@@ -10,7 +10,7 @@ MergeFilter::MergeFilter() {}
 MergeFilter::~MergeFilter() {}
 
 WorldState
-MergeFilter::updateMergeFilter(QVector<WorldState> worldStateFrames) {
+MergeFilter::updateMergeFilter(QHash<int, WorldState> worldStateFrames) {
   WorldState finalWorldState = WorldState();
   const auto teamColors = {EyeTeam::Color::YELLOW, EyeTeam::Color::BLUE};
   QMap<EyeTeam::Color, QHash<int, Robot>> auxRobotTeams;

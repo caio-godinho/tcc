@@ -13,7 +13,7 @@ public:
   ~MergeFilter();
 
   // Merge all available worldStates into a single one
-  WorldState updateMergeFilter(QVector<WorldState> worldStateFrames);
+  WorldState updateMergeFilter(QHash<int, WorldState> worldStateFrames);
 
 private:
   QMap<EyeTeam::Color, EyeTeam> _mergeFilterTeams;

@@ -15,7 +15,7 @@ NoiseFilter::NoiseFilter() {
     _robotInFrameCounter[color].reserve(MAX_NUM_IDS);
 
     for (int robotID = 0; robotID < MAX_NUM_IDS; robotID++) {
-      _robotInFrameCounter[color].append({robotID, 0});
+      _robotInFrameCounter[color].insert(robotID, 0);
     }
   }
 }
@@ -31,18 +31,18 @@ void NoiseFilter::updateNoiseFilter(
   for (EyeTeam::Color color : teamColors) {
     QHash<int, Robot> &rawRobots = rawTeams[color].getRobots();
     QHash<int, Robot> &trackedRobots = trackedTeams[color].getRobots();
-    for (auto &it : _robotInFrameCounter[color]) {
+    for (int robotID = 0; robotID < MAX_NUM_IDS; robotID++) {
       // std::cout << "Robot ID: " << it.first << " Frame Counter: " <<
       // it.second
       //           << "\n";
-      int &robotID = it.first;
-      int &frameCounter = it.second;
+      int &frameCounter = _robotInFrameCounter[color][robotID];
       if (rawRobots.contains(robotID)) {
         if (frameCounter < FRAME_COUNTER_THRESHOLD) {
           (frameCounter)++;
           rawRobots.remove(robotID);
         } else {
           if (!trackedRobots.contains(robotID)) {
+            // std::cout << "IN\n";
             trackedTeams[color].addRobot(rawRobots[robotID]);
           }
         }
