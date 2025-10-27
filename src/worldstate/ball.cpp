@@ -2,7 +2,7 @@
 #include "src/worldstate/gameobject.h"
 #include <GEARSystem/Types/velocity.hh>
 
-Ball::Ball() : _area(0) {}
+Ball::Ball() : GameObject(), _area(0) {}
 
 Ball::Ball(float conf, Position pos, Velocity vel, int area)
     : GameObject(conf, pos, vel), _area(area) {}

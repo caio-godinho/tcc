@@ -14,6 +14,8 @@ MergeFilter::updateMergeFilter(QHash<int, WorldState> worldStateFrames) {
   WorldState finalWorldState = WorldState();
   const auto teamColors = {EyeTeam::Color::YELLOW, EyeTeam::Color::BLUE};
   QMap<EyeTeam::Color, QHash<int, Robot>> auxRobotTeams;
+  Ball trackedBall;
+  float ballMaxConfidence = 0.0f;
 
   _robotsMaxConfidences.clear();
 
@@ -34,6 +36,13 @@ MergeFilter::updateMergeFilter(QHash<int, WorldState> worldStateFrames) {
         }
       }
     }
+    if (!worldState.getTrackedBalls().isEmpty()) {
+      const Ball frameBall = worldState.getTrackedBalls().first();
+      if (frameBall.getConfidence() > ballMaxConfidence) {
+        trackedBall = frameBall;
+        ballMaxConfidence = frameBall.getConfidence();
+      }
+    }
   }
 
   EyeTeam finalYellowTeam = EyeTeam(EyeTeam::Color::YELLOW);
@@ -44,5 +53,10 @@ MergeFilter::updateMergeFilter(QHash<int, WorldState> worldStateFrames) {
 
   finalWorldState.setTrackedRobotsTeam(EyeTeam::Color::YELLOW, finalYellowTeam);
   finalWorldState.setTrackedRobotsTeam(EyeTeam::Color::BLUE, finalBlueTeam);
+
+  QList<Ball> trackedBallsList;
+  trackedBallsList.append(trackedBall);
+  finalWorldState.setTrackedBalls(trackedBallsList);
+
   return finalWorldState;
 }

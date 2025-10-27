@@ -65,10 +65,11 @@ void EyeViewUpdater::loop() {
     const Ball unknownBall = Ball(0.0f, Position(false, 0.0f, 0.0f, 0.0f),
                                   Velocity(false, 0.0f, 0.0f), 0.0f);
     // TODO: Add mutex to get the ball
-    if (_eyeUpdater->isRawBallListEmpty()) {
+    if (_eyeUpdater->isTrackedBallListEmpty()) {
+      // std::cout << "EMPTY\n";
       objBall = unknownBall;
     } else {
-      objBall = _eyeUpdater->getRawBallObject();
+      objBall = _eyeUpdater->getTrackedBallObject();
     }
 
     // Update detection view
