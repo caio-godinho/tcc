@@ -5,6 +5,7 @@
 #include <qhash.h>
 
 #define LOST_FRAME_COUNTER_THRESHOLD 100
+#define BALL_LOST_FRAME_COUNTER_THRESHOLD 100
 
 LossFilter::LossFilter() {}
 
@@ -55,4 +56,21 @@ void LossFilter::updateLossFilter(int sensorId,
     }
   }
 }
-// void LossFilter::updateRawTeams(QMap<EyeTeam::Color, EyeTeam> rawTeams) {}
+void LossFilter::updateBallLossFilter(const int sensorId, QList<Ball> &rawBalls,
+                                      QList<Ball> &trackedBalls) {
+  int &counter = _ballLostFrameCounter[sensorId];
+
+  if (!rawBalls.isEmpty()) {
+    counter = BALL_LOST_FRAME_COUNTER_THRESHOLD;
+    return;
+  }
+  if (!_ballLostFrameCounter.contains(sensorId)) {
+    _ballLostFrameCounter.insert(sensorId, 0);
+  }
+  if (counter > 0) {
+    counter--;
+    trackedBalls.first().setConfidence(0.0f);
+  } else {
+    trackedBalls.clear();
+  }
+}
