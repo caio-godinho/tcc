@@ -57,6 +57,8 @@ void LossFilter::updateLossFilter(int sensorId,
         if (trackedRobots[robotID].getPosition().isUnknown()) {
           trackedRobots[robotID].setPositionKnown();
         }
+        trackedRobots[robotID].setConfidence(
+            rawRobots[robotID].getConfidence());
       }
     }
   }

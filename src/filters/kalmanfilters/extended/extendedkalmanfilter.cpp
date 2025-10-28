@@ -118,9 +118,8 @@ void ExtendedKalmanFilter::updateMatrices(const float T) {
   // Update Q with time (T)
   /*
    * Q modelling uses acceleration (velocity variation) as noise and
-   propagates
-   * it through a variance propagation method. It doesn't consider the
-   * orientation's influence on the linear movement.
+   * propagates it through a variance propagation method. It doesn't consider
+   * the orientation's influence on the linear movement.
    */
   // TODO: consider the orientation's influence on the linear movement
   float n2 = pow(x_sigma_a, 2) * pow(T, 2);

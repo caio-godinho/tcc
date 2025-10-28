@@ -21,24 +21,30 @@
 
 #include "kalmanstatevanilla.h"
 
-KalmanStateVanilla::KalmanStateVanilla() { _state.setSize(4, 1); }
+KalmanStateVanilla::KalmanStateVanilla() {
+  _state.setZero(); // Replaces setSize(4, 1) with Eigen's zero initialization
+}
 
 QPair<float, float> KalmanStateVanilla::getPosition() const {
-  return QPair<float, float>(_state.get(0, 0), _state.get(1, 0));
+  // Use Eigen's (row) accessor and cast to float for the QPair
+  return QPair<float, float>((float)_state(0), (float)_state(1));
 }
 
 QPair<float, float> KalmanStateVanilla::getVelocity() const {
-  return QPair<float, float>(_state.get(2, 0), _state.get(3, 0));
+  // Use Eigen's (row) accessor and cast to float for the QPair
+  return QPair<float, float>((float)_state(2), (float)_state(3));
 }
 
-Matrix &KalmanStateVanilla::matrix() { return _state; }
+Eigen::Vector4d &KalmanStateVanilla::matrix() { return _state; }
 
 void KalmanStateVanilla::setPosition(float valueX, float valueY) {
-  _state.set(0, 0, valueX);
-  _state.set(1, 0, valueY);
+  // Use Eigen's (row) accessor
+  _state(0) = valueX;
+  _state(1) = valueY;
 }
 
 void KalmanStateVanilla::setVelocity(float valueX, float valueY) {
-  _state.set(2, 0, valueX);
-  _state.set(3, 0, valueY);
+  // Use Eigen's (row) accessor
+  _state(2) = valueX;
+  _state(3) = valueY;
 }

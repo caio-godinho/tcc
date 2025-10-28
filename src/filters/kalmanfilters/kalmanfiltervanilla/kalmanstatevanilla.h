@@ -20,7 +20,7 @@
  ***/
 #pragma once
 
-#include "../kalmanfilter2d/matrix.h"
+#include <Eigen/Dense>
 #include <GEARSystem/gearsystem.hh>
 
 class KalmanStateVanilla {
@@ -31,8 +31,8 @@ public:
   void setVelocity(float valueX, float valueY);
   QPair<float, float> getPosition() const;
   QPair<float, float> getVelocity() const;
-  Matrix &matrix();
+  Eigen::Vector4d &matrix(); // Return type changed to Eigen::Vector4d
 
 private:
-  Matrix _state;
+  Eigen::Vector4d _state; // Type changed from Matrix to Eigen::Vector4d
 };

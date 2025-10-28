@@ -21,25 +21,31 @@
 
 #pragma once
 
-#include "../kalmanfilter2d/matrix.h"
 #include "kalmanstatevanilla.h"
 #include "src/filters/kalmanfilters/kalmanfilter.h"
 #include "src/utils/wrtimer.h"
+#include <Eigen/Dense> // Include Eigen
 #include <GEARSystem/gearsystem.hh>
+
+// Remove the old matrix.h include
+// #include "../kalmanfilter2d/matrix.h"
 
 class KalmanFilterVanilla : public KalmanFilter {
 private:
-  KalmanStateVanilla _State;             // _Theta;
-  Matrix _P;                             // _Ptheta;
-  const Matrix _I = Matrix::identity(4); // Identity 4x4
+  KalmanStateVanilla _State; // _Theta;
+
+  // Replace Matrix types with specific Eigen types
+  Eigen::Matrix4d _P;                                     // _Ptheta;
+  const Eigen::Matrix4d _I = Eigen::Matrix4d::Identity(); // Identity 4x4
   bool _hasInitialState;
   bool _initialState2;
   WRTimer _timer;
-  Matrix _A, // Transition state matrix
-      _C,    //
-      _Q,    // Estimate noise
-      _B,    // Control matrix
-      _R;    // Measurement variance
+
+  Eigen::Matrix4d _A;             // Transition state matrix
+  Eigen::Matrix<double, 2, 4> _C; // Observation matrix (2x4)
+  Eigen::Matrix4d _Q;             // Estimate noise
+  Eigen::Matrix4d _B;             // Control matrix
+  Eigen::Matrix2d _R;             // Measurement variance (2x2)
 
   void updateMatrices(const double dt);
   Angle _rawOrientation;

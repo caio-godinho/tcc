@@ -20,6 +20,8 @@
  ***/
 
 #include "kalmanfiltervanilla.h"
+#include <Eigen/Dense> // Make sure Eigen is included
+#include <iostream>
 
 // float x_pvv = 1.0;
 // float x_rvv = 0.0005193694337851728;
@@ -47,56 +49,42 @@ float theta_sigma_av = 0.01;
 QString KalmanFilterVanilla::name() { return "vanilla"; }
 
 void KalmanFilterVanilla::updateMatrices(const double dt) {
-  // Update B with time (T)
-  _B.set(0, 2, dt);
-  _B.set(1, 3, dt);
+  // Update B with time (T) using Eigen's (row, col) accessor
+  _B(0, 2) = dt;
+  _B(1, 3) = dt;
 
   // Take control output as current velocity
 
   /// Time update / PREDICT
   // Project state ahead
-
+  // Eigen's syntax for matrix math is the same
   // TODO: Substituir _B*_State.matrix() pelo _B*_U (vindo do controle)
   _State.matrix() = _A * _State.matrix() + _B * _State.matrix();
 
   // Update Q with time (T)
+  // Use Eigen's (row, col) accessor
 
   // TODO: como calcular a matriz _Q de forma mais eficiente e mais correta
-  /*_Q.set(0, 0, pow(dt,4)/4);
-  _Q.set(0, 1, pow(dt,4)/4);
-  _Q.set(0, 2, pow(dt,3)/2);
-  _Q.set(0, 3, pow(dt,3)/2);
-  _Q.set(1, 0, pow(dt,3)/2);
-  _Q.set(1, 1, pow(dt,3)/2);
-  _Q.set(1, 2, pow(dt,2));
-  _Q.set(1, 3, pow(dt,2));
-  _Q.set(2, 0, pow(dt,2)/2);
-  _Q.set(2, 1, pow(dt,2)/2);
-  _Q.set(2, 2, dt);
-  _Q.set(2, 3, dt);
-_Q.set(3, 0, dt);
-_Q.set(3, 1, dt);
-_Q.set(3, 2, 1);
-_Q.set(3, 3, 1);*/
+  /* ... (original Q matrix commented out) ... */
 
-  _Q.set(0, 0, pow(dt, 2));
-  _Q.set(0, 1, 0);
-  _Q.set(0, 2, dt);
-  _Q.set(0, 3, 0);
-  _Q.set(1, 0, 0);
-  _Q.set(1, 1, pow(dt, 2));
-  _Q.set(1, 2, 0);
-  _Q.set(1, 3, dt);
-  _Q.set(2, 0, dt);
-  _Q.set(2, 1, 0);
-  _Q.set(2, 2, 1);
-  _Q.set(2, 3, 0);
-  _Q.set(3, 0, 0);
-  _Q.set(3, 1, dt);
-  _Q.set(3, 2, 0);
-  _Q.set(3, 3, 1);
+  _Q(0, 0) = pow(dt, 2);
+  _Q(0, 1) = 0;
+  _Q(0, 2) = dt;
+  _Q(0, 3) = 0;
+  _Q(1, 0) = 0;
+  _Q(1, 1) = pow(dt, 2);
+  _Q(1, 2) = 0;
+  _Q(1, 3) = dt;
+  _Q(2, 0) = dt;
+  _Q(2, 1) = 0;
+  _Q(2, 2) = 1;
+  _Q(2, 3) = 0;
+  _Q(3, 0) = 0;
+  _Q(3, 1) = dt;
+  _Q(3, 2) = 0;
+  _Q(3, 3) = 1;
 
-  _Q *= pow(x_sigma_av, 2);
+  _Q *= pow(x_sigma_av, 2); // This syntax is the same in Eigen
 
   // Project the error covariance ahead
   //_Px = _A*_Px*_A.transposed() + _Q;
@@ -105,11 +93,12 @@ _Q.set(3, 3, 1);*/
 }
 
 KalmanFilterVanilla::KalmanFilterVanilla() {
-  _A = Matrix::identity(4);
+  // Initialize matrices using Eigen's methods
+  _A.setIdentity(); // Replaces Matrix::identity(4)
 
-  _B = Matrix::diag(4, 0);
-  _B.set(0, 2, 1);
-  _B.set(1, 3, 1);
+  _B.setZero();   // Replaces Matrix::diag(4, 0)
+  _B(0, 2) = 1.0; // Use (row, col) accessor
+  _B(1, 3) = 1.0;
   /*
       0 0 1 0                        0 0 dt 0
       0 0 0 1   after iteration ->   0 0 0 dt
@@ -117,44 +106,29 @@ KalmanFilterVanilla::KalmanFilterVanilla() {
       0 0 0 0                        0 0 0 0
   */
 
-  //_C = Matrix::identity(4);
-  //_C.set(2, 2, 0);
-  //_C.set(3, 3, 0);
-  /*
-      1 0 0 0
-      0 1 0 0
-      0 0 0 0
-      0 0 0 0
-  */
-
-  _C.setSize(2, 4);
-  _C.set(0, 0, 1);
-  _C.set(1, 1, 1);
-  _C.set(0, 1, 0);
-  _C.set(1, 0, 0);
+  // _C is 2x4, fixed-size type, no setSize needed
+  _C.setZero();
+  _C(0, 0) = 1.0;
+  _C(1, 1) = 1.0;
+  // _C(0, 1) = 0; // Already zero
+  // _C(1, 0) = 0; // Already zero
   /*
       1 0 0 0
       0 1 0 0    (observation model, posx posy)
   */
 
-  /*_R = Matrix::diag(4, pow(r, 2)); //pow(KalmanConstants::r,
-  2)); _R.set(0, 2, pow(r, 4)/2); _R.set(1, 3,
-  pow(r, 4)/2); _R.set(3, 3, pow(KalmanConstants::r, 4)/2);
-  _R.set(2, 2, pow(r, 4)/2);
-  _R.set(2, 0, pow(r, 2));
-  _R.set(3, 1, pow(r, 2));*/
-
-  _R = Matrix::diag(2, pow(x_rv, 2));
+  // _R is 2x2. Replaces Matrix::diag(2, pow(x_rv, 2))
+  _R.setZero();
+  _R(0, 0) = pow(x_rv, 2);
+  _R(1, 1) = pow(x_rv, 2); // Assuming this was the intent of diag
   /*
       r2 0
       0 r2
-
   */
 
-  //_P = Matrix::diag(4, p);
-  _P = Matrix::identity(4);
+  _P.setIdentity(); // Replaces Matrix::identity(4)
 
-  _Q.setSize(4, 4);
+  _Q.setZero(); // Replaces _Q.setSize(4, 4)
 
   _initialState2 = false;
   _timer.start();
@@ -203,25 +177,24 @@ void KalmanFilterVanilla::iterate(const Position &pos, const Angle &ori) {
 
   /// Measurement update / CORRECT
   // Compute the Kalman gain
-  auto denominatorMatrix = (_C * _P * _C.transposed() + _R).inverse();
-  // Matrix denominatorMatrix;
+  // Use .transpose() and .inverse()
+  auto denominatorMatrix = (_C * _P * _C.transpose() + _R).inverse();
 
-  // if (denominatorMatrix == std::nullopt) { // denominator is not invertible
-  // }
+  // The Kalman gain K is 4x2
+  Eigen::Matrix<double, 4, 2> K = _P * _C.transpose() * denominatorMatrix;
 
-  // Matrix K = _P*_C.transposed() * (1/(_C*_P*_C.transposed() + _R).get(0, 0));
-  Matrix K = _P * _C.transposed() * (denominatorMatrix.value());
+  // The measurement vector z is 2x1
+  Eigen::Vector2d measurement;
+  measurement(0) = pos.x(); // Use (row) accessor
+  measurement(1) = pos.y();
 
-  Matrix measurement;
-  measurement.setSize(2, 1);
-  measurement.set(0, 0, pos.x());
-  measurement.set(1, 0, pos.y());
   // Update estimate with measurement Zk
+  // Syntax is identical
   _State.matrix() =
       _State.matrix() + K * (measurement - (_C * _State.matrix()));
 
   // Update the error covariance
-
+  // Syntax is identical
   _P = (_I - K * _C) * _P;
 }
 
