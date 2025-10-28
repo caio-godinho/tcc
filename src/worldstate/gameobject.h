@@ -44,6 +44,10 @@ public:
    */
   void setPosition(Position pos);
 
+  void setPositionUnknown();
+
+  void setPositionKnown();
+
   /**
    * @brief Sets the 2D velocity of the game object.
    * @param vel The velocity with value in [m/s].

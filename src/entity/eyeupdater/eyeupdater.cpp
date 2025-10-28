@@ -1,3 +1,4 @@
+#include "src/filters/kalmanfilters/robotskalmanfilter.h"
 #include "src/filters/lossfilter.h"
 #include "src/filters/mergefilter.h"
 #include "src/filters/noisefilter.h"
@@ -22,6 +23,7 @@ EyeUpdater::EyeUpdater(SSLEyeClient *eyeClient) : _eyeClient(eyeClient) {
   _noiseFilter = NoiseFilter();
   _lossFilter = LossFilter();
   _mergeFilter = MergeFilter();
+  _robotsKalmanFilter = RobotsKalmanFilter();
 }
 
 EyeUpdater::~EyeUpdater() {}
@@ -263,7 +265,10 @@ void EyeUpdater::loop() {
       _noiseFilter.updateNoiseFilter(frame.camera_id(), rawTeams, trackedTeams);
       _lossFilter.updateLossFilter(frame.camera_id(), rawTeams, trackedTeams);
 
-      updateTrackedRobots(rawTeams, trackedTeams);
+      // TODO: Substituir pelo filtro de kalman
+      // updateTrackedRobots(rawTeams, trackedTeams);
+      _robotsKalmanFilter.updateRobotsKalmanFilter(frame.camera_id(), rawTeams,
+                                                   trackedTeams);
 
       /* BALLS FILTERING */
       _noiseFilter.updateBallNoiseFilter(frame.camera_id(), rawBalls,

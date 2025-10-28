@@ -45,6 +45,7 @@ void LossFilter::updateLossFilter(int sensorId,
         if (frameCounter > 0) {
           (frameCounter)--;
           trackedRobots[robotID].setConfidence(0.0f);
+          trackedRobots[robotID].setPositionUnknown();
         } else {
           if (trackedRobots.contains(robotID)) {
             trackedRobots.remove(robotID);
@@ -52,6 +53,10 @@ void LossFilter::updateLossFilter(int sensorId,
         }
       } else {
         frameCounter = LOST_FRAME_COUNTER_THRESHOLD;
+        // If robot was previously lost from sensors but now it is back
+        if (trackedRobots[robotID].getPosition().isUnknown()) {
+          trackedRobots[robotID].setPositionKnown();
+        }
       }
     }
   }
@@ -61,6 +66,10 @@ void LossFilter::updateBallLossFilter(const int sensorId, QList<Ball> &rawBalls,
   int &counter = _ballLostFrameCounter[sensorId];
 
   if (!rawBalls.isEmpty()) {
+    // If ball was previously lost from sensors but now it is back
+    if (rawBalls.first().getPosition().isUnknown()) {
+      rawBalls.first().setPositionKnown();
+    }
     counter = BALL_LOST_FRAME_COUNTER_THRESHOLD;
     return;
   }
@@ -70,6 +79,7 @@ void LossFilter::updateBallLossFilter(const int sensorId, QList<Ball> &rawBalls,
   if (counter > 0) {
     counter--;
     trackedBalls.first().setConfidence(0.0f);
+    trackedBalls.first().setPositionUnknown();
   } else {
     trackedBalls.clear();
   }

@@ -26,6 +26,9 @@
 
 class KalmanFilter {
 public:
+  // "= default" tells the compiler to just generate a standard empty destructor
+  virtual ~KalmanFilter() = default;
+
   virtual QString name() = 0;
   virtual void iterate(const Position &pos, const Angle &ori) = 0;
   virtual void predict() = 0;

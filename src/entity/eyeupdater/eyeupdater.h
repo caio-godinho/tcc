@@ -25,6 +25,7 @@
 #include "3rdparty/proto/messages_robocup_ssl_detection.pb.h"
 #include "src/entity/entity.h"
 #include "src/entity/eyeclient/ssleyeclient.h"
+#include "src/filters/kalmanfilters/robotskalmanfilter.h"
 #include "src/filters/lossfilter.h"
 #include "src/filters/mergefilter.h"
 #include "src/filters/noisefilter.h"
@@ -77,6 +78,7 @@ private:
   NoiseFilter _noiseFilter;
   LossFilter _lossFilter;
   MergeFilter _mergeFilter;
+  RobotsKalmanFilter _robotsKalmanFilter;
 
   QHash<int, WorldState> _worldStateFrames;
   QHash<int, WorldState> _previousWorldStateFrames;

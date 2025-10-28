@@ -26,21 +26,33 @@
 // #include "WREye/const/kalmanconstants.hh"
 #include <GEARSystem/Types/angle.hh>
 #include <GEARSystem/Types/velocity.hh>
+#include <qlogging.h>
 #include <qloggingcategory.h>
 
-Q_LOGGING_CATEGORY(EKF, "EKF");
+Q_LOGGING_CATEGORY(EKF, "[EKF]");
 
+// float x_p = 1.0;
+// float x_r = 0.0005193694337851728;
+// float x_sigma_a = 0.01;
+//
+// float y_p = 1.0;
+// float y_r = 0.000659888559858425;
+// float y_sigma_a = 0.01;
+//
+// float theta_p = 1.0;
+// float theta_r = 0.004657985774293664;
+// float theta_sigma_a = 0.01;
 float x_p = 1.0;
-float x_r = 0.0005193694337851728;
-float x_sigma_a = 0.01;
+float x_r = 0.00001;
+float x_sigma_a = 0.00001;
 
 float y_p = 1.0;
-float y_r = 0.000659888559858425;
-float y_sigma_a = 0.01;
+float y_r = 0.00001;
+float y_sigma_a = 0.00001;
 
 float theta_p = 1.0;
-float theta_r = 0.004657985774293664;
-float theta_sigma_a = 0.01;
+float theta_r = 0.00001;
+float theta_sigma_a = 0.00001;
 
 QString ExtendedKalmanFilter::name() { return "ExtendedKalmanFilter"; }
 
@@ -68,7 +80,11 @@ ExtendedKalmanFilter::ExtendedKalmanFilter() {
   _R(EKF_THETA_INDEX, EKF_THETA_INDEX) = pow(theta_r, 2);
 
   _timer.start();
+
+  // qInfo(EKF) << "CONSTRUCTED";
 }
+
+ExtendedKalmanFilter::~ExtendedKalmanFilter() {}
 
 void ExtendedKalmanFilter::updateMatrices(const float T) {
   // Update A with iteration time (T)
@@ -138,6 +154,7 @@ void ExtendedKalmanFilter::iterate(const Position &pos, const Angle &ori) {
   _X.setAngDist(ori.value(), _X.getOrientation());
   // std::cout << "angDist: " << _X.getAngDist() << "\n";
 
+  // TODO: É necessário manter isso?
   if (pos.isUnknown())
     return this->predict();
 
@@ -161,6 +178,7 @@ void ExtendedKalmanFilter::iterate(const Position &pos, const Angle &ori) {
     _X.setOrientation(ori.value());
     _X.setOmega(_X.getAngDist() / T);
     _has2ndPosition = true;
+    // qInfo(EKF) << "HAS SECOND";
     return;
   }
 
@@ -191,7 +209,7 @@ void ExtendedKalmanFilter::predict() {
   const float T = _timer.timemsec() * 1E-3;
   _timer.start();
 
-  // Check initial states, if do not have, quit. cannot make prevision...
+  // Check initial states, if there are none, quit. cannot make prevision...
   if (_has1stPosition == false || _has2ndPosition == false) {
     return;
   }
@@ -200,7 +218,7 @@ void ExtendedKalmanFilter::predict() {
 }
 
 Position ExtendedKalmanFilter::getPosition() const {
-  return Position(true, _X.getPositionX(), _X.getPositionY(), 0.0);
+  return Position(true, _X.getPositionX(), _X.getPositionY(), 0.0f);
 }
 
 Velocity ExtendedKalmanFilter::getVelocity() const {

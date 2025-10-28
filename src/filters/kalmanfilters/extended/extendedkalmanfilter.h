@@ -61,6 +61,8 @@ private:
 
 public:
   ExtendedKalmanFilter();
+  ~ExtendedKalmanFilter();
+
   QString name();
 
   void iterate(const Position &pos, const Angle &ori);
