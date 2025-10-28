@@ -1,3 +1,5 @@
+#include "config/constants.h"
+#include "config/parser/parser.h"
 #include "src/entity/eyeclient/ssleyeclient.h"
 #include "src/entity/eyeupdater/eyeupdater.h"
 #include "src/gui/maingui.h"
@@ -10,10 +12,15 @@
 Q_LOGGING_CATEGORY(MAIN_TEST_GUI, "[MAIN_TEST_GUI]")
 
 int main(int argc, char *argv[]) {
+  Config::initialize();
+  Const::initialize();
+
   QApplication app(argc, argv);
 
+  // std::cout << Const::KalmanFilter::TwoD::x_p;
+
   // Use the real SSL Eye Client to connect to the vision system
-  SSLEyeClient client = SSLEyeClient(10020);
+  SSLEyeClient client = SSLEyeClient(Const::Simulator::port);
 
   // The updater processes data received by the client
   EyeUpdater updater = EyeUpdater(&client);

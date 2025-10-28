@@ -3,6 +3,11 @@ ip_address = "224.5.23.1"
 port = 10003
 packet_size = 65535
 
+[simulator]
+ip_address = "224.5.23.2"
+port = 10020
+packet_size = 65535
+
 [physics]
 ball_radius = 0.0215
 robot_radius = 0.09
@@ -12,3 +17,31 @@ minimum_ball_velocity_to_consider_movement = 0.25
 thread_frequency = 60
 invalid_id = 0xFF
 max_robots = 11
+
+[kalmanfilter.twod]
+x_p = 1.0
+x_r = 0.00042000000000008697
+x_sigma_a = 0.5
+y_p = 1.0
+y_r = 0.0003009999999999957
+y_sigma_a = 0.5
+
+[kalmanfilter.extended]
+x_p = 1.0
+x_r = 0.00042000000000008697
+x_sigma_a = 0.01
+y_p = 1.0
+y_r = 0.0003009999999999957
+y_sigma_a = 0.01
+theta_p = 1.0
+theta_r = 0.00042000000000008697
+theta_sigma_a = 0.01
+
+[kalmanfilter.vanilla]
+x_p = 1.0
+x_r = 0.00042000000000008697
+x_sigma_a = 0.5
+y_p = 1.0
+y_r = 0.0003009999999999957
+y_sigma_a = 0.5
+

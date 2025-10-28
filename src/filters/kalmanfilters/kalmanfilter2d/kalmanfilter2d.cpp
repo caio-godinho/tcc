@@ -20,32 +20,38 @@
  ***/
 
 #include "kalmanfilter2d.h"
+#include "config/constants.h"
+#include <iomanip>
 
-// float x_p2d = 1.0;
-// float x_r2d = 0.0005193694337851728;
-// float x_sigma_a2d = 0.01;
-//
-// float y_p2d = 1.0;
-// float y_r2d = 0.000659888559858425;
-// float y_sigma_a2d = 0.01;
-float x_p2d = 1.0;
-float x_r2d = 0.00042000000000008697;
-// float x_sigma_a2d = 0.5;
-float x_sigma_a2d = 0.5;
+// float _x_p2d = 1.0;
+// float _x_r2d = 0.0003009999999999957;
+// float _x_sigma_a2d = 0.5;
 
-float y_p2d = 1.0;
-float y_r2d = 0.0003009999999999957;
-// float y_sigma_a2d = 0.5;
-float y_sigma_a2d = 0.5;
+// float _y_p2d = 1.0;
+// float _y_r2d = 0.0003009999999999957;
+// float _y_sigma_a2d = 0.5;
+
+// float _x_p2d = Const::KalmanFilter::TwoD::x_p;
+// float _x_r2d = Const::KalmanFilter::TwoD::x_r;
+// float _x_sigma_a2d = Const::KalmanFilter::TwoD::x_sigma_a;
+// float _y_p2d = Const::KalmanFilter::TwoD::y_p;
+// float _y_r2d = Const::KalmanFilter::TwoD::y_r;
+// float _y_sigma_a2d = Const::KalmanFilter::TwoD::y_sigma_a;
 
 QString KalmanFilter2D::name() { return "KalmanFilter2D"; }
 
 KalmanFilter2D::KalmanFilter2D() {
+  // std::cout << "PRINT: " << std::setprecision(10)
+  //           << Const::KalmanFilter::TwoD::_x_p << " "
+  //           << Const::KalmanFilter::TwoD::_x_r << " "
+  //           << Const::KalmanFilter::TwoD::_x_sigma_a << "\n";
+  // std::cout << "PRINT: " << std::setprecision(10) << _x_p2d << " " << x_r2d
+  //           << " " << _x_sigma_a2d << "\n";
   _has1stPosition = _has2ndPosition = false;
 
   // Initialize state matrices
-  _Px = Matrix::diag(3, x_p2d);
-  _Py = Matrix::diag(3, y_p2d);
+  _Px = Matrix::diag(3, _x_p2d);
+  _Py = Matrix::diag(3, _x_r2d);
 
   // Initialize model matrices
   _A = Matrix::identity(3);
@@ -57,10 +63,10 @@ KalmanFilter2D::KalmanFilter2D() {
   _Qy.setSize(3, 3);
 
   _Rx.setSize(1, 1);
-  _Rx.set(0, 0, pow(x_r2d, 2));
+  _Rx.set(0, 0, pow(_x_r2d, 2));
 
   _Ry.setSize(1, 1);
-  _Ry.set(0, 0, pow(y_r2d, 2));
+  _Ry.set(0, 0, pow(_y_r2d, 2));
   _timer.start();
 }
 
@@ -85,7 +91,7 @@ void KalmanFilter2D::updateMatrices(const float T) {
   _Qx.set(2, 0, pow(T, 2) / 2);
   _Qx.set(2, 1, T);
   _Qx.set(2, 2, 1);
-  _Qx *= pow(x_sigma_a2d, 2);
+  _Qx *= pow(_x_sigma_a2d, 2);
 
   _Qy.set(0, 0, pow(T, 4) / 4);
   _Qy.set(0, 1, pow(T, 3) / 2);
@@ -96,7 +102,7 @@ void KalmanFilter2D::updateMatrices(const float T) {
   _Qy.set(2, 0, pow(T, 2) / 2);
   _Qy.set(2, 1, T);
   _Qy.set(2, 2, 1);
-  _Qy *= pow(y_sigma_a2d, 2);
+  _Qy *= pow(_y_sigma_a2d, 2);
 
   // Project the error covariance ahead
   _Px = _A * _Px * _A.transposed() + _Qx;

@@ -22,6 +22,7 @@
 #ifndef KALMANFILTER2D_H
 #define KALMANFILTER2D_H
 
+#include "config/constants.h"
 #include "kalmanstate.h"
 #include "matrix.h"
 #include "src/filters/kalmanfilters/kalmanfilter.h"
@@ -30,6 +31,13 @@
 
 class KalmanFilter2D : public KalmanFilter {
 private:
+  float _x_p2d = Const::KalmanFilter::TwoD::x_p;
+  float _x_r2d = Const::KalmanFilter::TwoD::x_r;
+  float _x_sigma_a2d = Const::KalmanFilter::TwoD::x_sigma_a;
+  float _y_p2d = Const::KalmanFilter::TwoD::y_p;
+  float _y_r2d = Const::KalmanFilter::TwoD::y_r;
+  float _y_sigma_a2d = Const::KalmanFilter::TwoD::y_sigma_a;
+
   WRTimer _timer;
 
   // Initial state
