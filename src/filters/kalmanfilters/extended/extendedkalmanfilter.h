@@ -29,8 +29,6 @@
 
 #include <Eigen/Dense>
 
-#define EKF_NUM_MEASUREMENTS 3
-
 class ExtendedKalmanFilter : public KalmanFilter {
 private:
   WRTimer _timer;

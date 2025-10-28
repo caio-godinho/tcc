@@ -1,6 +1,8 @@
 #include "src/filters/kalmanfilters/robotskalmanfilter.h"
 #include "src/filters/kalmanfilters/extended/extendedkalmanfilter.h"
 #include "src/filters/kalmanfilters/kalmanfilter.h"
+#include "src/filters/kalmanfilters/kalmanfilter2d/kalmanfilter2d.h"
+#include "src/filters/kalmanfilters/kalmanfiltervanilla/kalmanfiltervanilla.h"
 #include <memory>
 #include <qlogging.h>
 #include <qloggingcategory.h>
@@ -19,7 +21,10 @@ void RobotsKalmanFilter::initializeFrameKalmanFilters(const int sensorId) {
     for (int robotID = 0; robotID < MAX_NUM_IDS; robotID++) {
       // use shared pointer because qhash demands it
       _robotsKalmanFilters[sensorId][color][robotID] =
-          std::make_shared<ExtendedKalmanFilter>();
+          // std::make_shared<ExtendedKalmanFilter>();
+          // std::make_shared<KalmanFilter2D>();
+          std::make_shared<KalmanFilterVanilla>();
+
       // qInfo(ROBOTSKALMANFILTER) << "ROBOTS CREATED";
     }
   }
@@ -46,8 +51,9 @@ void RobotsKalmanFilter::updateRobotsKalmanFilter(
        * -> iterate (use sensor data)
        *  */
       if (rawRobots.contains(trackedRobot.getRobotId())) {
-        trackedRobotKalman->iterate(trackedRobot.getPosition(),
-                                    trackedRobot.getOrientation());
+        Robot rawRobot = rawRobots[trackedRobot.getRobotId()];
+        trackedRobotKalman->iterate(rawRobot.getPosition(),
+                                    rawRobot.getOrientation());
       }
       /* If robot is in the tracked but not in the raw team
        * -> predict (no sensor data)
@@ -59,6 +65,11 @@ void RobotsKalmanFilter::updateRobotsKalmanFilter(
       trackedRobot.setPosition(trackedRobotKalman->getPosition());
       trackedRobot.setVelocity(trackedRobotKalman->getVelocity());
       trackedRobot.setOrientation(trackedRobotKalman->getOrientation());
+      // qInfo(ROBOTSKALMANFILTER) << sensorId << " " <<
+      // trackedRobot.getRobotId()
+      //                           << " " << trackedRobot.getPosition().x() << "
+      //                           "
+      //                           << trackedRobot.getPosition().y();
       // trackedRobot.setPosition(Position(true, 0.0f, 0.0f, 0.0f));
     }
   }

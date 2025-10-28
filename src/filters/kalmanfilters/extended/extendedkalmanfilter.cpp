@@ -43,16 +43,16 @@ Q_LOGGING_CATEGORY(EKF, "[EKF]");
 // float theta_r = 0.004657985774293664;
 // float theta_sigma_a = 0.01;
 float x_p = 1.0;
-float x_r = 0.00001;
-float x_sigma_a = 0.00001;
+float x_r = 0.00042000000000008697;
+float x_sigma_a = 0.01;
 
 float y_p = 1.0;
-float y_r = 0.00001;
-float y_sigma_a = 0.00001;
+float y_r = 0.0003009999999999957;
+float y_sigma_a = 0.01;
 
 float theta_p = 1.0;
-float theta_r = 0.00001;
-float theta_sigma_a = 0.00001;
+float theta_r = 0.00042000000000008697;
+float theta_sigma_a = 0.01;
 
 QString ExtendedKalmanFilter::name() { return "ExtendedKalmanFilter"; }
 
@@ -65,6 +65,7 @@ ExtendedKalmanFilter::ExtendedKalmanFilter() {
   _P(EKF_THETA_INDEX, EKF_THETA_INDEX) = theta_p;
 
   // Initialize model matrices
+  // TODO: insert actuators covariance in A for velocities?
   _A = Eigen::Matrix<float, EKF_NUM_STATES, EKF_NUM_STATES>::Identity();
 
   _H.setZero();
@@ -99,7 +100,7 @@ void ExtendedKalmanFilter::updateMatrices(const float T) {
   float tsq = pow(T, 2);
 
   // Reset A to Identity at the start of update
-  _A = Eigen::Matrix<float, EKF_NUM_STATES, EKF_NUM_STATES>::Identity();
+  // _A = Eigen::Matrix<float, EKF_NUM_STATES, EKF_NUM_STATES>::Identity();
   _A(EKF_POS_X_INDEX, EKF_VEL_X_INDEX) = T;
   _A(EKF_POS_X_INDEX, EKF_OMEGA_INDEX) =
       -tsq * (v_paralel * s + v_perpendicular * c);
@@ -116,13 +117,12 @@ void ExtendedKalmanFilter::updateMatrices(const float T) {
 
   // Update Q with time (T)
   /*
-   * Q modelling uses acceleration (velocity variation) as noise and propagates
+   * Q modelling uses acceleration (velocity variation) as noise and
+   propagates
    * it through a variance propagation method. It doesn't consider the
    * orientation's influence on the linear movement.
    */
   // TODO: consider the orientation's influence on the linear movement
-  // TODO: create a different sigma for angular movement
-
   float n2 = pow(x_sigma_a, 2) * pow(T, 2);
   float n3 = pow(y_sigma_a, 2) * pow(T, 3) / 2;
   float n4 = pow(theta_sigma_a, 2) * pow(T, 4) / 4;
@@ -155,9 +155,12 @@ void ExtendedKalmanFilter::iterate(const Position &pos, const Angle &ori) {
   // std::cout << "angDist: " << _X.getAngDist() << "\n";
 
   // TODO: É necessário manter isso?
-  if (pos.isUnknown())
-    return this->predict();
+  // if (pos.isUnknown()) {
+  //   qInfo(EKF) << "UNKNOWN";
+  //   return this->predict();
+  // }
 
+  // TODO:TEST
   _timer.stop();
   const float T = _timer.timesec();
   _timer.start();

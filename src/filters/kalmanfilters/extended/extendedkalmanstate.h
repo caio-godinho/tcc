@@ -32,6 +32,7 @@
 #define EKF_VEL_X_INDEX 3
 #define EKF_VEL_Y_INDEX 4
 #define EKF_OMEGA_INDEX 5 // Angular velocity
+#define EKF_NUM_MEASUREMENTS 3
 
 class ExtendedKalmanState {
 public:
