@@ -23,13 +23,13 @@
 #define EYEUPDATER_H
 
 #include "3rdparty/proto/messages_robocup_ssl_detection.pb.h"
-#include "logstorage.hh"
 #include "src/entity/entity.h"
 #include "src/entity/eyeclient/ssleyeclient.h"
 #include "src/filters/kalmanfilters/robotskalmanfilter.h"
 #include "src/filters/lossfilter.h"
 #include "src/filters/mergefilter.h"
 #include "src/filters/noisefilter.h"
+#include "src/logstorage/logstorage.h"
 #include "src/utils/fieldarea.h"
 #include "src/worldstate/worldstate.h"
 #include <GEARSystem/sensor.hh>
