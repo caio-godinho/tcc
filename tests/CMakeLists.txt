@@ -48,8 +48,10 @@ target_link_libraries(
     Eigen3::Eigen
 )
 
-target_compile_definitions(${TEST_EXECUTABLE}
-    PUBLIC DEFAULT_CONFIG_FILEPATH="${PROJECT_SOURCE_DIR}/config/constants.toml"
+target_compile_definitions(${TEST_EXECUTABLE} 
+    PUBLIC 
+    WREYE_CONFIG_FILEPATH="${PROJECT_SOURCE_DIR}/config/constants.toml"
+    WREYE_LOGS_DIRPATH="${PROJECT_SOURCE_DIR}/logs/"
 )
 
 # Add "make run-test" command

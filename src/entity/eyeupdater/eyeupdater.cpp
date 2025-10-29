@@ -17,6 +17,7 @@
 #include <src/entity/eyeupdater/eyeupdater.h>
 #include <src/worldstate/eyeteam.h>
 #include <src/worldstate/worldstate.h>
+#include <string>
 
 #define MM2METER (1.0 / 1000.0)
 
@@ -27,6 +28,7 @@ EyeUpdater::EyeUpdater(SSLEyeClient *eyeClient) : _eyeClient(eyeClient) {
   _lossFilter = LossFilter();
   _mergeFilter = MergeFilter();
   _robotsKalmanFilter = RobotsKalmanFilter();
+  _logTimer.start();
 }
 
 EyeUpdater::~EyeUpdater() {}
@@ -292,6 +294,12 @@ void EyeUpdater::loop() {
 
     _finalWorldState = _mergeFilter.updateMergeFilter(_worldStateFrames);
 
+    // Log data
+    _logTimer.stop();
+    logRobots(*_finalWorldState.getRawRobotsTeamsMutable(),
+              *_finalWorldState.getTrackedRobotsTeamsMutable(), "kalman",
+              _logTimer.timesec());
+
     updateToSensor(*_finalWorldState.getTrackedRobotsTeamsMutable(),
                    getTrackedBallObject());
 
@@ -449,3 +457,43 @@ void EyeUpdater::initialization() {
 }
 
 void EyeUpdater::finalization() { _sensor.disconnect(); }
+
+void EyeUpdater::logRobots(QMap<EyeTeam::Color, EyeTeam> rawTeams,
+                           QMap<EyeTeam::Color, EyeTeam> trackedTeams,
+                           std::string dirName, double timeStamp) {
+  static double data[100];
+  const auto teamColors = {EyeTeam::Color::YELLOW, EyeTeam::Color::BLUE};
+
+  for (EyeTeam::Color color : teamColors) {
+    const QHash<int, Robot> &rawRobots = rawTeams[color].getRobots();
+    const QHash<int, Robot> &trackedRobots = trackedTeams[color].getRobots();
+    for (const Robot &trackedRobot : trackedRobots) {
+      data[0] = timeStamp;
+      if (rawRobots.contains(trackedRobot.getRobotId())) {
+        const Robot &rawRobot = rawRobots[trackedRobot.getRobotId()];
+        data[1] = rawRobot.getPosition().x();
+        data[2] = rawRobot.getPosition().y();
+        data[3] = rawRobot.getOrientation().value();
+      } else {
+        data[1] = -100000;
+        data[2] = -100000;
+        data[3] = -100000;
+      }
+      data[4] = trackedRobot.getPosition().x();
+      data[5] = trackedRobot.getPosition().y();
+      data[6] = trackedRobot.getOrientation().value();
+      data[7] = trackedRobot.getVelocity().x();
+      data[8] = trackedRobot.getVelocity().y();
+      std::string fileName = colorToString(color) + "_" + "robot" + "_" +
+                             std::to_string(trackedRobot.getRobotId());
+      _log.write(fileName,
+                 "[Time],[RawX],[RawY],[RawAngle],[FilterX],[FilterY],"
+                 "[FilterAngle],[VelocityX],[VelocityY]",
+                 data, 9, (dirName + "/"));
+    }
+  }
+}
+
+std::string EyeUpdater::colorToString(EyeTeam::Color color) {
+  return (color == EyeTeam::Color::YELLOW) ? ("yellow") : ("blue");
+}

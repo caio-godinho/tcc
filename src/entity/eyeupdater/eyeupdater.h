@@ -23,6 +23,7 @@
 #define EYEUPDATER_H
 
 #include "3rdparty/proto/messages_robocup_ssl_detection.pb.h"
+#include "logstorage.hh"
 #include "src/entity/entity.h"
 #include "src/entity/eyeclient/ssleyeclient.h"
 #include "src/filters/kalmanfilters/robotskalmanfilter.h"
@@ -79,6 +80,10 @@ private:
   void printTrackedWorldState();
   void updateToSensor(QMap<EyeTeam::Color, EyeTeam> teams, Ball ball);
   void processGeometryData(const SSL_GeometryData &geometryData);
+  void logRobots(QMap<EyeTeam::Color, EyeTeam> rawTeams,
+                 QMap<EyeTeam::Color, EyeTeam> trackedTeams,
+                 std::string dirName, double timeStamp);
+  std::string colorToString(EyeTeam::Color color);
 
   // Filters
   NoiseFilter _noiseFilter;
@@ -96,6 +101,10 @@ private:
   FieldAreas::FieldArea _fieldLimit;
 
   Sensor _sensor;
+
+  // Logs
+  WRTimer _logTimer;
+  LogStorage _log;
 };
 
 #endif // EYEUPDATER.H

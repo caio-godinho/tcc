@@ -10,9 +10,9 @@ namespace Config {
 toml::table CONFIGS;
 
 void initialize() {
-  const char *configFilepath = std::getenv("DEFAULT_CONFIG_FILEPATH");
+  const char *configFilepath = std::getenv("WREYE_CONFIG_FILEPATH");
   if (configFilepath == nullptr) {
-    configFilepath = DEFAULT_CONFIG_FILEPATH;
+    configFilepath = WREYE_CONFIG_FILEPATH;
   }
 
   std::cout << "[INFO] Reading config file [" << configFilepath << "].\n";
