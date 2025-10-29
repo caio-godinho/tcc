@@ -21,8 +21,8 @@ void RobotsKalmanFilter::initializeFrameKalmanFilters(const int sensorId) {
     for (int robotID = 0; robotID < MAX_NUM_IDS; robotID++) {
       // use shared pointer because qhash demands it
       _robotsKalmanFilters[sensorId][color][robotID] =
-          // std::make_shared<ExtendedKalmanFilter>();
-          std::make_shared<KalmanFilter2D>();
+          std::make_shared<ExtendedKalmanFilter>();
+      // std::make_shared<KalmanFilter2D>();
       // std::make_shared<KalmanFilterVanilla>();
 
       // qInfo(ROBOTSKALMANFILTER) << "ROBOTS CREATED";

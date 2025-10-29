@@ -31,38 +31,15 @@
 
 Q_LOGGING_CATEGORY(EKF, "[EKF]");
 
-// float x_p = 1.0;
-// float x_r = 0.0005193694337851728;
-// float x_sigma_a = 0.01;
-//
-// float y_p = 1.0;
-// float y_r = 0.000659888559858425;
-// float y_sigma_a = 0.01;
-//
-// float theta_p = 1.0;
-// float theta_r = 0.004657985774293664;
-// float theta_sigma_a = 0.01;
-float x_p = 1.0;
-float x_r = 0.00042000000000008697;
-float x_sigma_a = 0.01;
-
-float y_p = 1.0;
-float y_r = 0.0003009999999999957;
-float y_sigma_a = 0.01;
-
-float theta_p = 1.0;
-float theta_r = 0.00042000000000008697;
-float theta_sigma_a = 0.01;
-
 QString ExtendedKalmanFilter::name() { return "ExtendedKalmanFilter"; }
 
 ExtendedKalmanFilter::ExtendedKalmanFilter() {
   _has1stPosition = _has2ndPosition = false;
 
   _P.setZero();
-  _P(EKF_POS_X_INDEX, EKF_POS_X_INDEX) = x_p;
-  _P(EKF_POS_Y_INDEX, EKF_POS_Y_INDEX) = y_p;
-  _P(EKF_THETA_INDEX, EKF_THETA_INDEX) = theta_p;
+  _P(EKF_POS_X_INDEX, EKF_POS_X_INDEX) = _x_p;
+  _P(EKF_POS_Y_INDEX, EKF_POS_Y_INDEX) = _y_p;
+  _P(EKF_THETA_INDEX, EKF_THETA_INDEX) = _theta_p;
 
   // Initialize model matrices
   // TODO: insert actuators covariance in A for velocities?
@@ -76,13 +53,11 @@ ExtendedKalmanFilter::ExtendedKalmanFilter() {
   _Q.setZero(); // Will be updated in updateMatrices
 
   _R.setZero();
-  _R(EKF_POS_X_INDEX, EKF_POS_X_INDEX) = pow(x_r, 2);
-  _R(EKF_POS_Y_INDEX, EKF_POS_Y_INDEX) = pow(y_r, 2);
-  _R(EKF_THETA_INDEX, EKF_THETA_INDEX) = pow(theta_r, 2);
+  _R(EKF_POS_X_INDEX, EKF_POS_X_INDEX) = pow(_x_r, 2);
+  _R(EKF_POS_Y_INDEX, EKF_POS_Y_INDEX) = pow(_y_r, 2);
+  _R(EKF_THETA_INDEX, EKF_THETA_INDEX) = pow(_theta_r, 2);
 
   _timer.start();
-
-  // qInfo(EKF) << "CONSTRUCTED";
 }
 
 ExtendedKalmanFilter::~ExtendedKalmanFilter() {}
@@ -90,7 +65,6 @@ ExtendedKalmanFilter::~ExtendedKalmanFilter() {}
 void ExtendedKalmanFilter::updateMatrices(const float T) {
   // Update A with iteration time (T)
   float v_abs = getVelocity().abs();
-  // float v_ang = getVelocity().arg().value();
   float orientation = getOrientation().value();
   float angDiff = Angle::difference(getVelocity().arg(), getOrientation());
   float v_paralel = v_abs * cos(angDiff);
@@ -100,7 +74,7 @@ void ExtendedKalmanFilter::updateMatrices(const float T) {
   float tsq = pow(T, 2);
 
   // Reset A to Identity at the start of update
-  // _A = Eigen::Matrix<float, EKF_NUM_STATES, EKF_NUM_STATES>::Identity();
+  _A = Eigen::Matrix<float, EKF_NUM_STATES, EKF_NUM_STATES>::Identity();
   _A(EKF_POS_X_INDEX, EKF_VEL_X_INDEX) = T;
   _A(EKF_POS_X_INDEX, EKF_OMEGA_INDEX) =
       -tsq * (v_paralel * s + v_perpendicular * c);
@@ -122,9 +96,9 @@ void ExtendedKalmanFilter::updateMatrices(const float T) {
    * the orientation's influence on the linear movement.
    */
   // TODO: consider the orientation's influence on the linear movement
-  float n2 = pow(x_sigma_a, 2) * pow(T, 2);
-  float n3 = pow(y_sigma_a, 2) * pow(T, 3) / 2;
-  float n4 = pow(theta_sigma_a, 2) * pow(T, 4) / 4;
+  float n2 = pow(_x_sigma_a, 2) * pow(T, 2);
+  float n3 = pow(_y_sigma_a, 2) * pow(T, 3) / 2;
+  float n4 = pow(_theta_sigma_a, 2) * pow(T, 4) / 4;
 
   _Q.setZero(); // Clear Q before setting new values
   _Q(EKF_POS_X_INDEX, EKF_POS_X_INDEX) = n4;
@@ -151,7 +125,6 @@ void ExtendedKalmanFilter::updateMatrices(const float T) {
 
 void ExtendedKalmanFilter::iterate(const Position &pos, const Angle &ori) {
   _X.setAngDist(ori.value(), _X.getOrientation());
-  // std::cout << "angDist: " << _X.getAngDist() << "\n";
 
   // TODO: É necessário manter isso?
   // if (pos.isUnknown()) {
@@ -180,7 +153,6 @@ void ExtendedKalmanFilter::iterate(const Position &pos, const Angle &ori) {
     _X.setOrientation(ori.value());
     _X.setOmega(_X.getAngDist() / T);
     _has2ndPosition = true;
-    // qInfo(EKF) << "HAS SECOND";
     return;
   }
 

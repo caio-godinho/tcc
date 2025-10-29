@@ -5,8 +5,11 @@
 #include <GEARSystem/Types/angularspeed.hh>
 #include <GEARSystem/Types/position.hh>
 #include <GEARSystem/Types/velocity.hh>
+#include <GEARSystem/sensor.hh>
 #include <qdebug.h>
+#include <qhash.h>
 #include <qlist.h>
+#include <qlogging.h>
 #include <qloggingcategory.h>
 #include <qmap.h>
 #include <qvector.h>
@@ -265,7 +268,6 @@ void EyeUpdater::loop() {
       _noiseFilter.updateNoiseFilter(frame.camera_id(), rawTeams, trackedTeams);
       _lossFilter.updateLossFilter(frame.camera_id(), rawTeams, trackedTeams);
 
-      // TODO: Substituir pelo filtro de kalman
       // updateTrackedRobots(rawTeams, trackedTeams);
       _robotsKalmanFilter.updateRobotsKalmanFilter(frame.camera_id(), rawTeams,
                                                    trackedTeams);
@@ -290,6 +292,9 @@ void EyeUpdater::loop() {
 
     _finalWorldState = _mergeFilter.updateMergeFilter(_worldStateFrames);
 
+    updateToSensor(*_finalWorldState.getTrackedRobotsTeamsMutable(),
+                   getTrackedBallObject());
+
     // printRawWorldState();
     // printTrackedWorldState();
 
@@ -299,11 +304,148 @@ void EyeUpdater::loop() {
   }
 
   if (_eyeClient && _eyeClient->hasGeometryUpdate()) {
+    // Request data to EyeClient
+    SSL_GeometryData geometryData = _eyeClient->getGeometryData();
+
+    // Process
+    processGeometryData(geometryData);
+
     // Geometry Release update
     if (_newGeometryUpdates.available() == 0)
       _newGeometryUpdates.release();
   }
 }
 
-void EyeUpdater::initialization() {}
-void EyeUpdater::finalization() {}
+void EyeUpdater::updateToSensor(QMap<EyeTeam::Color, EyeTeam> teams,
+                                Ball ball) {
+  const auto teamColors = {EyeTeam::Color::YELLOW, EyeTeam::Color::BLUE};
+  QHash<int, Robot> robots;
+  int teamId;
+  for (EyeTeam::Color color : teamColors) {
+    teamId = (color == EyeTeam::Color::YELLOW) ? YELLOW_TEAM_ID : BLUE_TEAM_ID;
+    robots = teams[color].getRobots();
+    for (Robot robot : robots) {
+      _sensor.setPlayerPosition(teamId, robot.getRobotId(),
+                                robot.getPosition());
+      _sensor.setPlayerVelocity(teamId, robot.getRobotId(),
+                                robot.getVelocity());
+      _sensor.setPlayerOrientation(teamId, robot.getRobotId(),
+                                   robot.getOrientation());
+    }
+  }
+
+  _sensor.setBallPosition(0, ball.getPosition());
+  _sensor.setBallVelocity(0, ball.getVelocity());
+  // std::cout << name().toStdString() << ", set at ("
+  //           << ((_position.x() > 0) ? " " : "") << _position.x() << ", "
+  //           << ((_position.y() > 0) ? " " : "") << _position.y()
+  //           << "), velocity=" << _velocity.abs()
+  //           << ", angle=" <<
+  //           GEARSystem::Angle::toDegrees(_orientation.value())
+  //           << ".\n";
+}
+
+void EyeUpdater::processGeometryData(const SSL_GeometryData &geometryData) {
+  // Get field data
+  const SSL_GeometryFieldSize &field = geometryData.field();
+
+  // Calc centerRadius and areaRadius
+  float centerRadius = 0.0;
+  float areaRadius = 0.0;
+  for (int i = 0; i < field.field_arcs_size(); i++) {
+    const SSL_FieldCircularArc arc = field.field_arcs(i);
+    if (arc.name() == "CenterCircle") // SSL/VSS
+      centerRadius = arc.radius() + arc.thickness() / 2;
+    if (arc.name() == "LeftFieldLeftPenaltyArc") // SSL only
+      areaRadius = arc.radius() + arc.thickness() / 2;
+  }
+
+  // Calc areaWidth and areaStretch
+  float areaWidth = 0.0;
+  float areaStretch = 0.0;
+  for (int i = 0; i < field.field_lines_size(); i++) {
+    const SSL_FieldLineSegment line = field.field_lines(i);
+
+    // Defense width
+    if (line.name() == "RightPenaltyStretch") { // SSL/VSS
+      areaWidth =
+          field.field_length() / 2 - line.p1().x() - line.thickness() / 2;
+      areaStretch = 2 * fabs(line.p1().y());
+      break;
+    }
+  }
+
+  // Calc goalDepth and areaLength
+  float goalDepth = field.goal_depth();
+  float areaLength = areaStretch + 2 * areaRadius; // SSL/VSS
+
+  // Update to system
+  _sensor.setFieldCenter(Position(true, 0.0, 0.0, 0.0));
+  _sensor.setFieldTopRightCorner(
+      Position(true, (field.field_length() / 2.0) * MM2METER,
+               (field.field_width() / 2.0) * MM2METER, 0.0));
+  _sensor.setFieldTopLeftCorner(
+      Position(true, (-field.field_length() / 2.0) * MM2METER,
+               (field.field_width() / 2.0) * MM2METER, 0.0));
+  _sensor.setFieldBottomLeftCorner(
+      Position(true, (-field.field_length() / 2.0) * MM2METER,
+               (-field.field_width() / 2.0) * MM2METER, 0.0));
+  _sensor.setFieldBottomRightCorner(
+      Position(true, (field.field_length() / 2.0) * MM2METER,
+               (-field.field_width() / 2.0) * MM2METER, 0.0));
+  _sensor.setRightPenaltyMark(Position(
+      true, (field.field_length() / 2.0 - areaRadius) * MM2METER, 0.0, 0.0));
+  _sensor.setLeftPenaltyMark(Position(
+      true, (-field.field_length() / 2.0 + areaRadius) * MM2METER, 0.0, 0.0));
+  _sensor.setLeftGoalPosts(
+      Position(true, (-field.field_length() / 2.0) * MM2METER,
+               (-field.goal_width() / 2.0) * MM2METER, 0.0),
+      Position(true, (-field.field_length() / 2.0) * MM2METER,
+               (field.goal_width() / 2.0) * MM2METER, 0.0));
+  _sensor.setRightGoalPosts(
+      Position(true, (field.field_length() / 2.0) * MM2METER,
+               (field.goal_width() / 2.0) * MM2METER, 0.0),
+      Position(true, (field.field_length() / 2.0) * MM2METER,
+               (-field.goal_width() / 2.0) * MM2METER, 0.0));
+  _sensor.setFieldCenterRadius(centerRadius * MM2METER);
+  _sensor.setGoalArea(areaLength * MM2METER, areaWidth * MM2METER,
+                      areaRadius * MM2METER);
+  _sensor.setGoalDepth(goalDepth * MM2METER);
+
+  // if (_debugGeometry) {
+  //   printf("[Geometry Data]\n");
+  //   printf("Field Dimensions:\n");
+  //   printf("  -field_length=%d (mm)\n", field.field_length());
+  //   printf("  -field_width=%d (mm)\n", field.field_width());
+  //   printf("  -boundary_width=%d (mm)\n", field.boundary_width());
+  //   printf("  -goal_width=%d (mm)\n", field.goal_width());
+  //   printf("  -goal_depth=%d (mm)\n", field.goal_depth());
+  //   }
+}
+
+void EyeUpdater::initialization() {
+  // WRBackbone connect (as Sensor)
+  _sensor.connect("127.0.0.1", 0);
+  if (_sensor.isConnected())
+    qInfo(EYEUPDATER) << "Connected to WRBackbone.";
+  else {
+    qInfo(EYEUPDATER) << "[ERROR] Cannot connect to WRBackbone.";
+    this->stopRunning();
+    return;
+  }
+
+  // Sensor configuration
+  _sensor.addBall(0);
+  _sensor.addTeam(static_cast<int>(YELLOW_TEAM_ID), "Warthog Robotics");
+  _sensor.addTeam(static_cast<int>(BLUE_TEAM_ID), "Opponent");
+  qInfo(EYEUPDATER) << "Teams #" << static_cast<int>(YELLOW_TEAM_ID)
+                    << " (yellow) and #" << static_cast<int>(BLUE_TEAM_ID)
+                    << " (blue) created.";
+  for (int i = 0; i < MAX_NUM_IDS; i++) {
+    _sensor.addPlayer(YELLOW_TEAM_ID, i);
+    _sensor.addPlayer(BLUE_TEAM_ID, i);
+    qInfo(EYEUPDATER) << "Player #" << i << " created.";
+  }
+}
+
+void EyeUpdater::finalization() { _sensor.disconnect(); }

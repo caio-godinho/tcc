@@ -20,7 +20,8 @@ int main(int argc, char *argv[]) {
   // std::cout << Const::KalmanFilter::TwoD::x_p;
 
   // Use the real SSL Eye Client to connect to the vision system
-  SSLEyeClient client = SSLEyeClient(Const::Simulator::port);
+  // SSLEyeClient client = SSLEyeClient(Const::Simulator::port);
+  SSLEyeClient client = SSLEyeClient(Const::Vision::port);
 
   // The updater processes data received by the client
   EyeUpdater updater = EyeUpdater(&client);

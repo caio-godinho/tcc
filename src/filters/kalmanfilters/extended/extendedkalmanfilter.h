@@ -21,6 +21,7 @@
 
 #pragma once
 
+#include "config/constants.h"
 #include "src/filters/kalmanfilters/extended/extendedkalmanstate.h"
 #include "src/filters/kalmanfilters/kalmanfilter.h"
 #include "src/utils/wrtimer.h"
@@ -56,6 +57,18 @@ private:
 
   // Private methods
   void updateMatrices(const float T);
+
+  float _x_p = Const::KalmanFilter::Extended::x_p;
+  float _x_r = Const::KalmanFilter::Extended::x_r;
+  float _x_sigma_a = Const::KalmanFilter::Extended::x_sigma_a;
+
+  float _y_p = Const::KalmanFilter::Extended::y_p;
+  float _y_r = Const::KalmanFilter::Extended::y_r;
+  float _y_sigma_a = Const::KalmanFilter::Extended::y_sigma_a;
+
+  float _theta_p = Const::KalmanFilter::Extended::theta_p;
+  float _theta_r = Const::KalmanFilter::Extended::theta_r;
+  float _theta_sigma_a = Const::KalmanFilter::Extended::theta_sigma_a;
 
 public:
   ExtendedKalmanFilter();

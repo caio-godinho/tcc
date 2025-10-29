@@ -31,10 +31,14 @@
 #include "src/filters/noisefilter.h"
 #include "src/utils/fieldarea.h"
 #include "src/worldstate/worldstate.h"
+#include <GEARSystem/sensor.hh>
 #include <QHash>
 #include <qcontainerfwd.h>
 #include <qlist.h>
 #include <qsemaphore.h>
+
+#define YELLOW_TEAM_ID static_cast<int>(EyeTeam::Color::YELLOW)
+#define BLUE_TEAM_ID static_cast<int>(EyeTeam::Color::BLUE)
 
 class EyeUpdater : public Entity {
 public:
@@ -73,6 +77,8 @@ private:
   void printWorldState(QMap<EyeTeam::Color, EyeTeam> teams,
                        QVector<Ball> balls); // For debugging
   void printTrackedWorldState();
+  void updateToSensor(QMap<EyeTeam::Color, EyeTeam> teams, Ball ball);
+  void processGeometryData(const SSL_GeometryData &geometryData);
 
   // Filters
   NoiseFilter _noiseFilter;
@@ -88,6 +94,8 @@ private:
   mutable QSemaphore _newDetectionUpdates;
   mutable QSemaphore _newGeometryUpdates;
   FieldAreas::FieldArea _fieldLimit;
+
+  Sensor _sensor;
 };
 
 #endif // EYEUPDATER.H
