@@ -78,11 +78,13 @@ target_link_libraries(
     GEARSystem 
     omnithread
     protobuf::libprotobuf    
+    Eigen3::Eigen
 )
 
 # Third-party libraries config
 find_package(Qt6 REQUIRED COMPONENTS Core Gui OpenGLWidgets OpenGL)
 find_package(Protobuf REQUIRED)
+find_package(Eigen3 3.3 REQUIRED NO_MODULE)
 
 target_compile_definitions(${EXECUTABLE}
     PUBLIC DEFAULT_CONFIG_FILEPATH="${PROJECT_SOURCE_DIR}/config/constants.toml"

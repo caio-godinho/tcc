@@ -24,4 +24,11 @@ void GameObject::setConfidence(float conf) { _confidence = conf; }
 
 void GameObject::setPosition(Position pos) { _position = pos; }
 
+void GameObject::setPositionUnknown() { _position.setUnknown(); }
+
+void GameObject::setPositionKnown() {
+  Position aux = _position;
+  _position = Position(true, aux.x(), aux.y(), aux.z());
+}
+
 void GameObject::setVelocity(Velocity vel) { _velocity = vel; }

@@ -1,6 +1,11 @@
 [vision]
 ip_address = "224.5.23.1"
-port = 10003
+port = 10006
+packet_size = 65535
+
+[simulator]
+ip_address = "224.5.23.2"
+port = 10020
 packet_size = 65535
 
 [physics]
@@ -12,3 +17,31 @@ minimum_ball_velocity_to_consider_movement = 0.25
 thread_frequency = 60
 invalid_id = 0xFF
 max_robots = 11
+
+[kalmanfilter.twod]
+x_p = 1.0
+x_r = 0.012000000000008697
+x_sigma_a = 0.5
+y_p = 1.0
+y_r = 0.01009999999999957
+y_sigma_a = 0.5
+
+[kalmanfilter.extended]
+x_p = 1.0
+x_r = 0.00042000000000008697
+x_sigma_a = 0.5
+y_p = 1.0
+y_r = 0.0003009999999999957
+y_sigma_a = 0.5
+theta_p = 1.0
+theta_r = 0.0000042000000000008697
+theta_sigma_a = 1
+
+[kalmanfilter.vanilla]
+x_p = 1.0
+x_r = 0.00042000000000008697
+x_sigma_a = 0.5
+y_p = 1.0
+y_r = 0.0003009999999999957
+y_sigma_a = 0.5
+
