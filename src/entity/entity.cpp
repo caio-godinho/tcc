@@ -39,6 +39,8 @@ void Entity::run() {
 
     if (loopTime() > 0) {
       long rest = loopTime() - t.timemsec();
+      // std::cout << "[LOOPTIME] " << name().toStdString() << " for "
+      //           << t.timemsec() << " ms.\n";
       if (rest >= 0.0l)
         msleep(rest);
       else
