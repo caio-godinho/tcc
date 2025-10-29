@@ -45,6 +45,7 @@ target_link_libraries(
     GEARSystem 
     omnithread
     protobuf::libprotobuf    
+    Eigen3::Eigen
 )
 
 target_compile_definitions(${TEST_EXECUTABLE}

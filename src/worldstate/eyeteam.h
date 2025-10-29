@@ -6,6 +6,7 @@
 
 #define FIRST_TEAM 0
 #define LAST_TEAM 1
+#define MAX_NUM_IDS 16
 
 class EyeTeam {
 public:
@@ -40,7 +41,7 @@ public:
    * @brief Retrieves the entire team of robots.
    * @return A const reference to the hash map of robots.
    */
-  const QHash<int, Robot> &getRobots() const;
+  QHash<int, Robot> &getRobots();
 
   /**
    * @brief Retrieves a specific robot from the team by its ID.

@@ -25,11 +25,20 @@
 #include "3rdparty/proto/messages_robocup_ssl_detection.pb.h"
 #include "src/entity/entity.h"
 #include "src/entity/eyeclient/ssleyeclient.h"
+#include "src/filters/kalmanfilters/robotskalmanfilter.h"
+#include "src/filters/lossfilter.h"
+#include "src/filters/mergefilter.h"
+#include "src/filters/noisefilter.h"
 #include "src/utils/fieldarea.h"
 #include "src/worldstate/worldstate.h"
+#include <GEARSystem/sensor.hh>
+#include <QHash>
 #include <qcontainerfwd.h>
 #include <qlist.h>
 #include <qsemaphore.h>
+
+#define YELLOW_TEAM_ID static_cast<int>(EyeTeam::Color::YELLOW)
+#define BLUE_TEAM_ID static_cast<int>(EyeTeam::Color::BLUE)
 
 class EyeUpdater : public Entity {
 public:
@@ -38,7 +47,7 @@ public:
 
   QString name();
 
-  const WorldState &getWorldState() const;
+  WorldState &getWorldState();
 
   const Ball &getTrackedBallObject() const;
   const Ball &getRawBallObject() const;
@@ -60,15 +69,33 @@ private:
   void finalization();   // Called on the end of the run() method
   void loop();           // Called on the run() method
 
-  void updateRawWorld();
-  void printWorldState(); // For debugging
+  void updateTeamFromVision(const SSL_DetectionRobot &visionRobot,
+                            EyeTeam &team);
+  void updateRawWorld(const SSL_DetectionFrame &frame,
+                      QMap<EyeTeam::Color, EyeTeam> &rawTeams,
+                      QList<Ball> &rawBalls);
+  void printWorldState(QMap<EyeTeam::Color, EyeTeam> teams,
+                       QVector<Ball> balls); // For debugging
+  void printTrackedWorldState();
+  void updateToSensor(QMap<EyeTeam::Color, EyeTeam> teams, Ball ball);
+  void processGeometryData(const SSL_GeometryData &geometryData);
 
-  WorldState _worldstate;
+  // Filters
+  NoiseFilter _noiseFilter;
+  LossFilter _lossFilter;
+  MergeFilter _mergeFilter;
+  RobotsKalmanFilter _robotsKalmanFilter;
+
+  QHash<int, WorldState> _worldStateFrames;
+  QHash<int, WorldState> _previousWorldStateFrames;
+  WorldState _finalWorldState;
   SSLEyeClient *_eyeClient;
   QList<SSL_DetectionFrame> _camerasCurrFrames;
   mutable QSemaphore _newDetectionUpdates;
   mutable QSemaphore _newGeometryUpdates;
   FieldAreas::FieldArea _fieldLimit;
+
+  Sensor _sensor;
 };
 
 #endif // EYEUPDATER.H

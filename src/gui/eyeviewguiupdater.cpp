@@ -53,25 +53,27 @@ void EyeViewUpdater::loop() {
     // qCDebug(EYEGUI) << "Has Detection";
     // TODO: Get tracked objects instead of raw ones
     // Get objects from EyeUpdater
-    QMap<EyeTeam::Color, const EyeTeam *> teams;
+    QMap<EyeTeam::Color, EyeTeam> teams;
     EyeTeam::Color blue = EyeTeam::Color::BLUE;
     EyeTeam::Color yellow = EyeTeam::Color::YELLOW;
-    teams[blue] = _eyeUpdater->getWorldState().getRawRobotsTeam(blue);
-    teams[yellow] = _eyeUpdater->getWorldState().getRawRobotsTeam(yellow);
+    teams[blue] = *_eyeUpdater->getWorldState().getTrackedRobotsTeam(blue);
+    teams[yellow] = *_eyeUpdater->getWorldState().getTrackedRobotsTeam(yellow);
 
     // TODO: Get list of Balls instead of just one, in case there are more balls
     // in field
-    const Ball *objBall;
-    const Ball unknownBall =
-        Ball(0.0f, Position(false, 0, 0, 0), Velocity(false, 0, 0), 0);
-    if (_eyeUpdater->isRawBallListEmpty()) {
-      objBall = &unknownBall;
+    Ball objBall;
+    const Ball unknownBall = Ball(0.0f, Position(false, 0.0f, 0.0f, 0.0f),
+                                  Velocity(false, 0.0f, 0.0f), 0.0f);
+    // TODO: Add mutex to get the ball
+    if (_eyeUpdater->isTrackedBallListEmpty()) {
+      // std::cout << "EMPTY\n";
+      objBall = unknownBall;
     } else {
-      objBall = &_eyeUpdater->getRawBallObject();
+      objBall = _eyeUpdater->getTrackedBallObject();
     }
 
     // Update detection view
-    _view->updateDetection(teams, objBall);
+    _view->updateDetection(teams, &objBall);
 
   } else {
     // Clear detection view

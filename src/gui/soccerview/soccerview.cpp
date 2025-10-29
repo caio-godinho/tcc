@@ -783,7 +783,7 @@ void GLSoccerView::updateFieldGeometry(const SSL_GeometryFieldSize &fieldSize) {
   graphicsMutex.unlock();
 }
 
-void GLSoccerView::updateDetection(QMap<EyeTeam::Color, const EyeTeam *> &team,
+void GLSoccerView::updateDetection(QMap<EyeTeam::Color, EyeTeam> &team,
                                    const Ball *objBall) {
 
   graphicsMutex.lock();
@@ -810,39 +810,35 @@ void GLSoccerView::updateDetection(QMap<EyeTeam::Color, const EyeTeam *> &team,
   if (balls.size() >= PATHDRAWING_FRAMES)
     balls.takeAt(1);
   robotsVelocities.clear();
-  ballsVelocityVec.set(0, 0);
+  // ballsVelocityVec.set(0.0f, 0.0f);
 
   // Robots
   SoccerViewRobot robot;
   robot.angle = 0;
   vector2d velocity;
   QVector<SoccerViewRobot> newRobotsFrame;
-  EyeTeam::Color blue = EyeTeam::Color::BLUE;
-  EyeTeam::Color yellow = EyeTeam::Color::YELLOW;
-  // QList<Robot *> objRobots = team.value(EyeTeam::Color::BLUE);
-  for (int c = static_cast<int>(yellow); c <= static_cast<int>(blue); c++) {
-    EyeTeam::Color currColor = static_cast<EyeTeam::Color>(c);
-    QHash<int, Robot> objRobots = team.value(currColor)->getRobots();
-    for (auto i = objRobots.begin(); i != objRobots.end(); i++) {
-      Robot *objRobot = &i.value();
-
+  const auto teamColors = {EyeTeam::Color::YELLOW, EyeTeam::Color::BLUE};
+  for (EyeTeam::Color color : teamColors) {
+    for (const auto &objRobot : team[color].getRobots()) {
       // Only robots that exists
-      if (objRobot->getPosition().isUnknown())
+      if (objRobot.getPosition().isUnknown())
         continue;
 
-      robot.loc.set(objRobot->getPosition().x() * METER2MM,
-                    objRobot->getPosition().y() * METER2MM);
-      robot.id = objRobot->getRobotId();
-      robot.hasAngle = (objRobot->getOrientation().isUnknown() == false);
+      robot.loc.set(objRobot.getPosition().x() * METER2MM,
+                    objRobot.getPosition().y() * METER2MM);
+      robot.id = objRobot.getRobotId();
+      robot.hasAngle = (objRobot.getOrientation().isUnknown() == false);
       if (robot.hasAngle)
-        robot.angle = DEG(objRobot->getOrientation().value());
+        robot.angle = DEG(objRobot.getOrientation().value());
       robot.cameraID = 0;
-      robot.conf = objRobot->getConfidence();
-      robot.team = (c == static_cast<int>(EyeTeam::Color::YELLOW) ? teamYellow
-                                                                  : teamBlue);
+      robot.conf = objRobot.getConfidence();
+      robot.team =
+          (static_cast<int>(color) == static_cast<int>(EyeTeam::Color::YELLOW)
+               ? teamYellow
+               : teamBlue);
       newRobotsFrame.append(robot);
 
-      velocity.set(objRobot->getVelocity().x(), objRobot->getVelocity().y());
+      velocity.set(objRobot.getVelocity().x(), objRobot.getVelocity().y());
       robotsVelocities.append(velocity);
     }
   }
@@ -857,9 +853,6 @@ void GLSoccerView::updateDetection(QMap<EyeTeam::Color, const EyeTeam *> &team,
     // count++;
 
     vector2d newBallFrame;
-    // float xpos = objBall->getPosition().x();
-    // float ypos = objBall->getPosition().y();
-    // qCDebug(SOCCERVIEW) << "X: " << xpos << " Y: " << ypos;
 
     newBallFrame.set(objBall->getPosition().x() * METER2MM,
                      objBall->getPosition().y() * METER2MM);
